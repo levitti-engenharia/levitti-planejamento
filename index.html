@@ -510,7 +510,7 @@ const irHoje=()=>{const c=$('#lob');c.scrollLeft=Math.max(0,XH-c.clientWidth*.55
 function desenhar(){
   const c=$('#lob'),dia=F.dia,L=114,T=dia>=16?48:34,sub=22,servs=comCron().filter(a=>!F.serv||a.id===F.serv);
   const idx=LOTS.map((l,i)=>i).filter(i=>!F.quad||LOTS[i][0]===F.quad);
-  const x0=Math.min(HOJE,...servs.flatMap(a=>idx.map(i=>a.bs[i]).filter(x=>x!=null)))-3,fimLB=fimDe('lbe'),x1=Math.max(fimLB,fimDe('be'),HOJE)+14;
+  const x0=Math.min(HOJE,...servs.flatMap(a=>idx.map(i=>a.bs[i]).filter(x=>x!=null)))-3,fimLB=fimDe('lbe'),x1=Math.max(fimLB+14,fimDe('be')+14,HOJE+14,dn('2027-12-31'));
   const W=L+(x1-x0+1)*dia,X=d=>L+(d-x0)*dia;XH=X(HOJE);
   let y=T,hl='',bl='',casas='';const pos={};
   duplas(idx).reverse().forEach(g=>{
