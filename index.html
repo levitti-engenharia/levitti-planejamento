@@ -184,6 +184,12 @@ body.min nav .rot{display:block;font-size:12px;line-height:1.2}
 body.min nav .filho{display:none}
 body.min nav .marca .rot,body.min nav .marca span{display:none}
 }
+.cen{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:14px}
+.cen .card{margin:0}
+.setas{display:flex;justify-content:space-between;margin-top:8px}
+.setas button{min-width:40px;font-size:18px;line-height:1.2;padding:2px 10px}
+.setas button:disabled{opacity:.3}
+.tk>b{text-transform:uppercase;font-size:14.5px}
 </style>
 </head>
 <body>
@@ -215,14 +221,14 @@ const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){ret
 let S={restricoes:[],programacao:[],valores:{},banco:'',medicoes:[],plano:{},vinculos:[],versoes:[]};
 const CHAVE={restricoes:'lv_restricoes',programacao:'lv_programacao',valores:'lv_valores',banco:'lv_banco',medicoes:'lv_medicoes',plano:'lv_plano',vinculos:'lv_vinculos',versoes:'lv_versoes'};
 const TETO=1500000; /* o armazenamento é o mesmo do app de produção: não encher */
-function gravar(k){if(k==='medicoes'&&JSON.stringify(S.medicoes).length>TETO){alert('Limite de fotos deste navegador atingido. Remova fotos ou exclua medições antigas (baixe uma cópia antes).');return false}try{localStorage.setItem(CHAVE[k],JSON.stringify(S[k]));return true}catch(e){alert('O navegador ficou sem espaço ou bloqueou o salvamento. Baixe uma cópia em Relatórios.');return false}}
+function gravar(k){PV=null;if(k==='medicoes'&&JSON.stringify(S.medicoes).length>TETO){alert('Limite de fotos deste navegador atingido. Remova fotos ou exclua medições antigas (baixe uma cópia antes).');return false}try{localStorage.setItem(CHAVE[k],JSON.stringify(S[k]));return true}catch(e){alert('O navegador ficou sem espaço ou bloqueou o salvamento. Baixe uma cópia em Relatórios.');return false}}
 const arr=x=>Array.isArray(x)?x:[], obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 const chaveOk=k=>{const [a,l]=String(k).split('|');return !!AI[a]&&LOTS.includes(l)};
 const txt=(x,n=500)=>String(x??'').slice(0,n);
 function limpar(c){
   c=obj(c);
   return {
-    restricoes:arr(c.restricoes).filter(r=>r&&AI[r.serv]&&isD(r.prazo)).map(r=>({id:txt(r.id),serv:String(r.serv),lote:LOTS.includes(r.lote)?r.lote:'',tipo:txt(r.tipo||'Outro'),desc:txt(r.desc),detalhe:txt(r.detalhe,3000),resp:txt(r.resp),prazo:r.prazo,ant:Number.isInteger(r.ant)&&r.ant>=0?r.ant:null,col:COLS.includes(r.col)?r.col:r.ok?'Entregue':'A iniciar',check:arr(r.check).map(x=>({t:txt(x.t),f:!!x.f,resp:txt(x.resp,80),ant:Number.isInteger(x.ant)&&x.ant>=0?x.ant:null})),coment:arr(r.coment).map(x=>({d:txt(x.d),t:txt(x.t,2000)})),hist:arr(r.hist).map(x=>({d:txt(x.d),t:txt(x.t)}))})),
+    restricoes:arr(c.restricoes).filter(r=>r&&AI[r.serv]&&isD(r.prazo)).map(r=>({id:txt(r.id),serv:String(r.serv),lote:LOTS.includes(r.lote)?r.lote:'',tipo:txt(r.tipo||'Outro'),desc:txt(r.desc),detalhe:txt(r.detalhe,3000),resp:txt(r.resp),prazo:r.prazo,ant:Number.isInteger(r.ant)&&r.ant>=0?r.ant:null,col:COLS.includes(r.col)?r.col:r.ok?'Entregue':'A iniciar',fim:isD(r.fim)?r.fim:'',check:arr(r.check).map(x=>({t:txt(x.t),f:!!x.f,resp:txt(x.resp,80),ant:Number.isInteger(x.ant)&&x.ant>=0?x.ant:null})),coment:arr(r.coment).map(x=>({d:txt(x.d),t:txt(x.t,2000)})),hist:arr(r.hist).map(x=>({d:txt(x.d),t:txt(x.t)}))})),
     programacao:arr(c.programacao).filter(x=>x&&isD(x.semana)&&AI[x.serv]).map(x=>({id:txt(x.id),semana:x.semana,serv:String(x.serv),casas:arr(x.casas).filter(l=>LOTS.includes(l)),resp:txt(x.resp),motivo:txt(x.motivo)})).filter(x=>x.casas.length),
     valores:Object.fromEntries(Object.entries(obj(c.valores)).filter(([k,v])=>AI[k]&&Number.isFinite(v)&&v>0)),
     banco:txt(c.banco,5000),
@@ -255,14 +261,14 @@ async function carregar(){
   $('#status').textContent='Dados do aplicativo em '+br(HOJE)+aviso;
 }
 /* plano atual = cronograma do app + ajustes feitos aqui */
-function aplicarPlano(){for(const a of ACTS){if(!a.abs)continue;a.bs=[...a.abs];a.be=[...a.abe]}for(const [k,[s,e]] of Object.entries(S.plano)){const [id,l]=k.split('|'),i=LOTS.indexOf(l),a=AI[id];if(a?.bs&&a.bs[i]!=null){a.bs[i]=s;a.be[i]=e}}for(const r of S.restricoes)r.prazo=prazoLigado(r)}
+function aplicarPlano(){PV=null;for(const a of ACTS){if(!a.abs)continue;a.bs=[...a.abs];a.be=[...a.abe]}for(const [k,[s,e]] of Object.entries(S.plano)){const [id,l]=k.split('|'),i=LOTS.indexOf(l),a=AI[id];if(a?.bs&&a.bs[i]!=null){a.bs[i]=s;a.be[i]=e}}for(const r of S.restricoes)if(!r.fim)r.prazo=prazoLigado(r)}
 
 function prazoItem(r,z){const p=prazoLigado({...r,ant:z.ant,prazo:''});return z.ant!=null&&p?p:''}
 function prazoLigado(r){const a=AI[r.serv];if(r.ant==null||!a?.bs)return r.prazo;const ix=r.lote?[LOTS.indexOf(r.lote)]:LOTS.map((l,i)=>i).filter(i=>a.done[i]==null);const l=ix.map(i=>a.bs[i]).filter(x=>x!=null);return l.length?iso(Math.min(...l)-r.ant):r.prazo}
 
 /* ---------- cálculos ---------- */
 let MED={};
-function indexarMed(){MED={};[...S.medicoes].sort((a,b)=>a.data.localeCompare(b.data)).forEach(m=>{for(const [k,v] of Object.entries(m.itens))(MED[k]||=[]).push([dn(m.data),v/100])})}
+function indexarMed(){PV=PRE=null;MED={};[...S.medicoes].sort((a,b)=>a.data.localeCompare(b.data)).forEach(m=>{for(const [k,v] of Object.entries(m.itens))(MED[k]||=[]).push([dn(m.data),v/100])})}
 function feito(a,i,d=HOJE){if(a.done[i]!=null&&a.done[i]<=d)return 1;let v=0;for(const [x,p] of MED[a.id+'|'+LOTS[i]]||[])if(x<=d)v=p;return v}
 const comCron=()=>ACTS.filter(a=>a.be);
 function pontos(tipo){const P=[];for(const a of comCron())a.be.forEach((b,i)=>{if(b==null)return;if(tipo==='base')P.push([a.lbe[i],1]);else if(tipo==='prev')P.push([b,1]);else{if(a.done[i]!=null)P.push([a.done[i],1]);else{let ant=0;for(const [d,p] of MED[a.id+'|'+LOTS[i]]||[]){P.push([d,p-ant]);ant=p}}}});return P.sort((x,y)=>x[0]-y[0])}
@@ -322,7 +328,7 @@ function painelGeral(){
   <div class="card"><h2>Informações gerais</h2><div>Início ${br(Math.min(...comCron().flatMap(a=>a.bs.filter(x=>x!=null))))}<br>Fim atual <b>${br(fimDe('be'))}</b><br>Fim da linha de base ${br(fimDe('lbe'))}</div><div class="mute">Valor total: ${val?reais(val):'informe em Orçamento'}</div></div>
   <div class="card"><h2>Performance de prazo</h2><div class="bar" style="gap:24px"><div>IDP<div class="big ${k.idp<.9?'late':''}">${k.idp.toFixed(2).replace('.',',')}</div></div><div>Atraso<div class="big ${k.atraso>0?'late':''}">${k.atraso} dias</div></div></div><div class="mute">IDP = realizado ÷ previsto. Atraso = há quantos dias o previsto estava no ponto onde a obra está hoje.</div></div>
   <div class="card"><h2>Valor agregado (realizado)</h2><div class="big">${val?reais(ag):'–'}</div><div class="mute">Última medição feita aqui: ${ult?br(dn(ult.data)):'nenhuma'}</div><div class="mute">Saldo atrasado: <b>${k.saldo}</b> serviços × casas · avanço geral <b>${pc(k.geral)}</b></div></div></div>
-  ${cartaoImpacto()}<div class="card"><h2>Avanço físico</h2>${progresso('Base',k.b,'var(--base)')}${progresso('Previsto',k.p,'var(--prev)')}${progresso('Realizado',k.r,'var(--real)')}</div>
+  ${cartaoPrevisao()}${cartaoImpacto()}<div class="card"><h2>Avanço físico</h2>${progresso('Base',k.b,'var(--base)')}${progresso('Previsto',k.p,'var(--prev)')}${progresso('Realizado',k.r,'var(--real)')}</div>
   <div class="card"><h2>Curva S</h2>${linhas([['Base','var(--base)',d=>acum(B,d)/T],['Previsto','var(--prev)',d=>acum(P,d)/T],['Realizado','var(--real)',d=>acum(R,d)/T,HOJE]],x0,x1,pc)}</div>
   <div class="card"><h2>Progresso mensal</h2>${barras(M.map(m=>mesDe(m[0])),[['Base','var(--base)',mens(B)],['Previsto','var(--prev)',mens(P)],['Realizado','var(--real)',mens(R)]],pc)}</div>`;
 }
@@ -364,7 +370,7 @@ function painelFin(){
 
 /* ----- Cronograma (linha de balanço) ----- */
 const F={filtros:false,quad:'A',dia:44,serv:'',atraso:false,base:false,links:true,visao:'tempo',sel:['40','50','52']};
-const VISOES=[['tempo','Linha de balanço'],['quadro','Quadro por casa'],['ritmo','Ritmo']];
+const VISOES=[['tempo','Linha de balanço'],['quadro','Quadro por casa'],['ritmo','Ritmo'],['cenarios','Cenários']];
 const barraVisao=()=>`<div class="bar noprint seg">${VISOES.map(([k,n])=>`<button data-v="${k}" aria-pressed="${F.visao===k}">${n}</button>`).join('')}</div>`;
 const ligarVisao=()=>$$('[data-v]').forEach(b=>b.onclick=()=>{F.visao=b.dataset.v;V.cronograma()});
 function outraVisao(){
@@ -384,9 +390,10 @@ function outraVisao(){
 let selec=new Set(), desfazer=[], ligando=null;
 const FUNIL='<svg width="18" height="18" viewBox="0 0 24 24" style="fill:currentColor"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>';
 V.cronograma=()=>{
+  if(F.visao==='cenarios')return verCenarios();
   if(F.visao!=='tempo')return outraVisao();
   view(`<div class="crono"><div class="ctop noprint">${barraVisao().replace('bar noprint','bar')}<select id="fz">${[[44,'Dias'],[18,'Semanas'],[6,'Meses']].map(([v,n])=>`<option value="${v}" ${F.dia===v?'selected':''}>${n}</option>`).join('')}</select><span class="sp"></span>
-   <div class="fins">Fim atual: <b>${br(fimDe('be'))}</b><br>Fim da linha de base: <b>${br(fimDe('lbe'))}</b></div>
+   <div class="fins">Fim atual: <b>${br(fimDe('be'))}</b><br>Fim da linha de base: <b>${br(fimDe('lbe'))}</b><br>Previsão pelo ritmo: <b class="late">${br(previsao().fim)}</b></div>
    <button class="ic" id="un" title="Desfazer" ${desfazer.length?'':'disabled'}>↶</button><button class="ic" id="hj" title="Ir para hoje">◎</button><button class="ic" id="vl" title="Mostrar vínculos" aria-pressed="${F.links}">⇄</button><button class="ic" id="ff" title="Filtros" aria-pressed="${F.filtros}">${FUNIL}</button><button class="fab" id="fn" title="Funcionalidades">☰</button></div>
    <div class="cfiltros noprint" ${F.filtros?'':'hidden'}>
    <select id="fq">${['','A','B','C','D'].map(q=>`<option value="${q}" ${F.quad===q?'selected':''}>${q?'Quadra '+q:'Todas as quadras'}</option>`).join('')}</select>
@@ -494,6 +501,114 @@ function baixar(nome,t,tipo){const a=document.createElement('a');a.href=URL.crea
 const csv=l=>'\ufeff'+l.map(r=>r.map(c=>{let s=String(c??'');if(/^[=+\-@]/.test(s)&&typeof c==='string')s="'"+s;return `"${s.replace(/"/g,'""')}"`}).join(';')).join('\r\n');
 function exportar(){const l=[['Serviço','Casa','Início','Fim','Início base','Fim base','Concluído em','% executado']];for(const a of comCron())LOTS.forEach((c,i)=>{if(a.bs[i]!=null)l.push([a.name,c,br(a.bs[i]),br(a.be[i]),br(a.lbs[i]),br(a.lbe[i]),a.done[i]!=null?br(a.done[i]):'',Math.round(feito(a,i)*100)])});baixar('cronograma-'+iso(HOJE)+'.csv',csv(l),'text/csv')}
 
+/* ----- Previsão pelo ritmo (só leitura, não altera o plano) ----- */
+let PV=null, PRE=null;
+function predecessores(){
+  if(PRE)return PRE;
+  const A=comCron(),P={};
+  for(const a of A){P[a.id]=[];for(const p of A){if(p===a)continue;let n=0,ok=0,hn=0,hok=0;
+    LOTS.forEach((l,i)=>{if(p.lbe[i]==null||a.lbs[i]==null)return;n++;if(p.lbe[i]<a.lbs[i])ok++;if(p.done[i]!=null&&a.done[i]!=null){hn++;if(p.done[i]<=a.done[i])hok++}});
+    if(n>=10&&ok/n>=.9&&(hn<10||hok/hn>=.9))P[a.id].push(p.id)}}
+  return PRE=P;
+}
+const fimReal=(a,i,d)=>{if(a.done[i]!=null&&a.done[i]<=d)return a.done[i];for(const [x,v] of MED[a.id+'|'+LOTS[i]]||[])if(x<=d&&v>=1)return x;return null};
+function ritmoDe(a,d){
+  let n=0,total=0,ini=Infinity,fim=-Infinity;
+  LOTS.forEach((l,i)=>{if(a.lbe[i]==null)return;total++;ini=Math.min(ini,a.lbs[i]);fim=Math.max(fim,a.lbe[i]);const f=fimReal(a,i,d);if(f!=null&&f>d-28)n++});
+  return n>=3?{r:n/28,plan:false,n}:{r:total/Math.max(1,fim-ini+1),plan:true,n};
+}
+function simular(d,rapido){
+  const P=predecessores(),F={},porServ={},ritmo={};
+  const media=a=>{const v=a.lbs.filter(x=>x!=null);return v.reduce((s,x)=>s+x,0)/v.length};
+  for(const a of [...comCron()].sort((x,y)=>media(x)-media(y))){
+    const rt=ritmoDe(a,d),r=rt.r*(a.id===rapido?1.25:1);ritmo[a.id]=rt;F[a.id]=[];
+    const pend=[];
+    LOTS.forEach((l,i)=>{if(a.be[i]==null)return;const f=feito(a,i,d);if(f>=1){F[a.id][i]=fimReal(a,i,d)??d;return}
+      let pronto=d;for(const p of P[a.id])if(F[p]&&F[p][i]!=null)pronto=Math.max(pronto,F[p][i]);
+      for(const [x,y] of S.vinculos)if(y===a.id+'|'+l){const [q,j]=x.split('|'),k=LOTS.indexOf(j);if(F[q]&&F[q][k]!=null)pronto=Math.max(pronto,F[q][k]+1)}
+      if(rt.plan&&f===0)pronto=Math.max(pronto,a.lbs[i]);
+      pend.push({i,u:1-f,pronto,dur:a.lbe[i]-a.lbs[i]+1,bs:a.bs[i]})});
+    pend.sort((x,y)=>x.pronto-y.pronto||x.bs-y.bs);
+    let t=d;for(const x of pend){t=Math.max(t+x.u/r,x.pronto+Math.max(1,x.u*x.dur));F[a.id][x.i]=Math.ceil(t)}
+    if(pend.length)porServ[a.id]={fim:Math.ceil(t),n:pend.length};
+  }
+  return {F,porServ,ritmo,fim:Math.max(d,...Object.values(porServ).map(x=>x.fim))};
+}
+function previsao(){
+  if(PV)return PV;
+  const base=simular(HOJE);
+  const top=Object.entries(base.porServ).sort((a,b)=>b[1].fim-a[1].fim);
+  const seguram=top.map(([id])=>({a:AI[id],ganho:base.fim-simular(HOJE,id).fim,fim:base.porServ[id].fim,rt:base.ritmo[id]})).filter(x=>x.ganho>0).sort((x,y)=>y.ganho-x.ganho).slice(0,5);
+  const P=predecessores(),frente=[];
+  for(const a of comCron()){const rt=base.ritmo[a.id],ps=base.porServ[a.id];if(!ps||rt.plan)continue;
+    let abertas=0;LOTS.forEach((l,i)=>{if(a.be[i]==null||feito(a,i)>=1)return;if(P[a.id].every(p=>AI[p].be[i]==null||feito(AI[p],i)>=1))abertas++});
+    const dias=Math.floor(abertas/rt.r);if(dias<7&&ps.n>abertas)frente.push({a,abertas,dias,falta:ps.n})}
+  frente.sort((x,y)=>x.dias-y.dias||y.falta-x.falta);
+  const parados=[];
+  for(const a of comCron()){const ps=base.porServ[a.id];if(!ps||!base.ritmo[a.id].plan)continue;
+    let ult=null,iniciado=false,abertas=0;
+    LOTS.forEach((l,i)=>{if(a.be[i]==null)return;const f=feito(a,i);if(f>0)iniciado=true;if(f>=1){const x=fimReal(a,i,HOJE);if(x!=null)ult=Math.max(ult??x,x)}else if(P[a.id].every(p=>AI[p].be[i]==null||feito(AI[p],i)>=1))abertas++});
+    if(iniciado&&(ult==null||ult<=HOJE-14))parados.push({a,abertas,falta:ps.n,sem:ult==null?null:HOJE-ult})}
+  parados.sort((x,y)=>(y.sem??999)-(x.sem??999));
+  return PV={...base,seguram,frente,parados};
+}
+function cartaoPrevisao(){
+  const p=previsao(),lb=fimDe('lbe'),dif=p.fim-lb;
+  return `<div class="card"><h2>Previsão de término pelo ritmo (estimativa)</h2>
+  <div class="big ${dif>0?'late':''}">${br(p.fim)}</div>
+  <div>${dif>0?dif+' dias depois':dif<0?-dif+' dias antes':'na mesma data'} da linha de base (${br(lb)})</div>
+  ${p.seguram.length?`<h2 style="margin-top:14px">O que mais segura a data</h2><table><tr><th>Serviço</th><th class="r">Termina em</th><th class="r">Com ritmo 25% maior, antecipa</th></tr>${p.seguram.map(x=>`<tr><td>${esc(x.a.name)}${x.rt.plan?' <span class="tag">ritmo planejado</span>':''}</td><td class="r">${br(x.fim)}</td><td class="r">${x.ganho} dias</td></tr>`).join('')}</table>`:''}
+  <p class="mute">Usa o que foi concluído nos últimos 28 dias. A ordem entre serviços foi deduzida do cronograma. Não considera chuva, recesso de fim de ano nem tamanho de equipe.</p></div>
+  <div class="card"><h2>Serviços sem frente liberada</h2>${p.frente.length?`<table><tr><th>Serviço</th><th class="r">Casas liberadas</th><th class="r">Dá para</th><th class="r">Faltam</th></tr>${p.frente.slice(0,8).map(x=>`<tr><td>${esc(x.a.name)}</td><td class="r">${x.abertas}</td><td class="r ${x.dias<3?'late':''}">${x.dias} dia(s)</td><td class="r">${x.falta}</td></tr>`).join('')}</table>`:'<p class="mute">Nenhum serviço em andamento com menos de 7 dias de frente.</p>'}
+  ${p.parados.length?`<h2 style="margin-top:14px">Iniciados e sem conclusão recente</h2><table><tr><th>Serviço</th><th class="r">Última conclusão</th><th class="r">Casas liberadas</th><th class="r">Faltam</th></tr>${p.parados.map(x=>`<tr><td>${esc(x.a.name)}</td><td class="r late">${x.sem==null?'nenhuma':'há '+x.sem+' dias'}</td><td class="r">${x.abertas}</td><td class="r">${x.falta}</td></tr>`).join('')}</table>`:''}
+  <p class="mute">Casa liberada = os serviços que vêm antes dela já estão concluídos. A equipe parada precisa ser confirmada na obra.</p></div>`;
+}
+
+/* ----- Cenários lado a lado (só leitura) ----- */
+let cenB='atual', cenA='app';
+function datasDe(plano){
+  const o={};for(const a of comCron())o[a.id]={bs:[...a.abs],be:[...a.abe]};
+  for(const [k,[s,e]] of Object.entries(limpar({plano}).plano)){const [id,l]=k.split('|'),i=LOTS.indexOf(l);if(o[id]&&o[id].bs[i]!=null){o[id].bs[i]=s;o[id].be[i]=e}}
+  return o;
+}
+const planoDe=k=>k==='app'?{}:k==='atual'?S.plano:(S.versoes[+k]||{}).plano||{};
+function resumoCen(D){
+  let fim=0,movidos=0,vencidos=0;
+  for(const a of comCron())LOTS.forEach((l,i)=>{const e=D[a.id].be[i];if(e==null)return;fim=Math.max(fim,e);if(e!==a.abe[i]||D[a.id].bs[i]!==a.abs[i])movidos++;if(e<HOJE&&feito(a,i)<1)vencidos++});
+  return {fim,movidos,vencidos};
+}
+function miniLOB(D,x0,x1){
+  const W=420,H=LOTS.length*2+24,X=d=>(d-x0)/(x1-x0)*W;let s='';
+  for(const a of comCron())LOTS.forEach((l,i)=>{const b=D[a.id].bs[i],e=D[a.id].be[i];if(b!=null)s+=`<rect x="${X(b)}" y="${(LOTS.length-1-i)*2}" width="${Math.max(1,X(e+1)-X(b))}" height="1.6" fill="${a.cor}"/>`});
+  for(const [i,f] of meses(x0,x1))if(i>=x0&&X(i)<W-55&&new Date(i*DAY).getUTCMonth()%3===0)s+=`<line x1="${X(i)}" x2="${X(i)}" y1="0" y2="${H-20}" stroke="#e3e5ec"/><text x="${X(i)+2}" y="${H-4}" style="font-size:15px">${mesDe(i)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${s}<line x1="${X(HOJE)}" x2="${X(HOJE)}" y1="0" y2="${H-20}" stroke="#3b82f6" stroke-width="2"/></svg>`;
+}
+function verCenarios(){
+  const ops=[['app','Cronograma do aplicativo'],['atual','Cronograma atual deste site'],...S.versoes.map((v,i)=>[String(i),'Versão: '+v.nome])];
+  if(!ops.some(o=>o[0]===cenA))cenA='app';if(!ops.some(o=>o[0]===cenB))cenB='atual';
+  const A=datasDe(planoDe(cenA)),B=datasDe(planoDe(cenB)),ra=resumoCen(A),rb=resumoCen(B);
+  const todas=[];for(const D of [A,B])for(const a of comCron()){todas.push(...D[a.id].bs.filter(x=>x!=null),...D[a.id].be.filter(x=>x!=null))}
+  const x0=Math.min(...todas),x1=Math.max(...todas)+1;
+  const fimS=(D,a)=>Math.max(...D[a.id].be.filter(x=>x!=null));
+  const dif=comCron().map(a=>({a,x:fimS(A,a),y:fimS(B,a)})).filter(r=>r.x!==r.y).sort((p,q)=>Math.abs(q.y-q.x)-Math.abs(p.y-p.x));
+  const lado=(k,id,D,r)=>`<div class="card"><select id="${id}">${ops.map(o=>`<option value="${o[0]}" ${k===o[0]?'selected':''}>${esc(o[1])}</option>`).join('')}</select><div class="big" style="margin-top:8px">Fim ${br(r.fim)}</div><div>${r.movidos} bloco(s) movido(s) · ${r.vencidos} em aberto com data vencida</div>${miniLOB(D,x0,x1)}</div>`;
+  view(`<div class="card">${barraVisao()}<p class="mute">Compara datas planejadas. Nada é alterado. Para criar um cenário: mova blocos na linha de balanço e use “Salvar versão deste cenário” no botão ☰.</p></div>
+  <div class="cen">${lado(cenA,'ca',A,ra)}${lado(cenB,'cb',B,rb)}</div>
+  <div class="card"><h2>Diferença por serviço</h2>${dif.length?`<p><b>${rb.fim===ra.fim?'Mesma data final':Math.abs(rb.fim-ra.fim)+' dias '+(rb.fim<ra.fim?'antes':'depois')+' no lado direito'}</b></p><div class="scroll" style="max-height:360px"><table><tr><th>Serviço</th><th class="r">Fim à esquerda</th><th class="r">Fim à direita</th><th class="r">Dias</th></tr>${dif.map(r=>`<tr><td>${esc(r.a.name)}</td><td class="r">${br(r.x)}</td><td class="r">${br(r.y)}</td><td class="r ${r.y>r.x?'late':''}">${r.y>r.x?'+':''}${r.y-r.x}</td></tr>`).join('')}</table></div>`:'<p class="mute">Nenhum serviço muda de data final entre os dois.</p>'}</div>`);
+  ligarVisao();$('#ca').onchange=e=>{cenA=e.target.value;verCenarios()};$('#cb').onchange=e=>{cenB=e.target.value;verCenarios()};
+}
+
+/* ----- Índices de restrições ----- */
+let telaR='quadro';
+const concluida=r=>['Completo','Entregue'].includes(r.col);
+function indicesR(){
+  const L=S.restricoes,n=L.length,c=L.filter(concluida),noPrazo=c.filter(r=>r.fim&&r.fim<=r.prazo),atraso=c.filter(r=>r.fim&&r.fim>r.prazo),sem=c.filter(r=>!r.fim);
+  const q=(t,v,sub='')=>`<div class="card"><div class="mute">${t}</div><div class="big">${v}</div><div class="mute">${sub}</div></div>`;
+  const tipos=[...new Set(L.map(r=>r.tipo))].sort();
+  return `<div class="grid">${q('Índice de remoção total',n?pc(c.length/n):'–',c.length+' de '+n)}${q('Índice de remoção no prazo',n?pc(noPrazo.length/n):'–',noPrazo.length+' de '+n)}${q('Não iniciadas',L.filter(r=>r.col==='A iniciar').length)}${q('Em andamento',L.filter(r=>['Iniciado','Em revisão'].includes(r.col)).length)}${q('Concluídas no prazo',noPrazo.length)}${q('Concluídas em atraso',atraso.length,sem.length?sem.length+' sem data de conclusão':'')}</div>
+  <div class="card"><h2>Restrições por etiqueta</h2>${tipos.length?`<table><tr><th>Etiqueta</th><th class="r">Total</th><th class="r">Concluídas</th><th class="r">No prazo</th><th class="r">Abertas vencidas</th></tr>${tipos.map(t=>{const g=L.filter(r=>r.tipo===t),gc=g.filter(concluida);return `<tr><td>${esc(t)}</td><td class="r">${g.length}</td><td class="r">${pc(gc.length/g.length)}</td><td class="r">${pc(gc.filter(r=>r.fim&&r.fim<=r.prazo).length/g.length)}</td><td class="r">${g.filter(vencida).length}</td></tr>`}).join('')}</table>`:'<p class="mute">Nenhuma restrição cadastrada.</p>'}</div>`;
+}
+
 /* ----- Medições ----- */
 let med=null, medAba='atuais', busca='';
 V.medicoes=()=>med?editarMed():listaMed();
@@ -557,29 +672,33 @@ function relatorioMed(m){
 let filtrosR=innerWidth>1250;
 const FR={resp:'',serv:'',q:'',venc:false,de:'',ate:''};
 const vencida=r=>!['Completo','Entregue'].includes(r.col)&&dn(r.prazo)<HOJE;
+const abasR=()=>`<div class="abas"><button data-tr="quadro" aria-pressed="${telaR==='quadro'}">Quadro</button><button data-tr="indices" aria-pressed="${telaR==='indices'}">Índices</button></div>`;
+const ligarR=()=>$$('[data-tr]').forEach(b=>b.onclick=()=>{telaR=b.dataset.tr;V.restricoes()});
 V.restricoes=()=>{
+  if(telaR==='indices'){view(abasR()+indicesR());ligarR();return}
   const resps=[...new Set(S.restricoes.map(r=>r.resp).filter(Boolean))].sort();
-  view(`<div class="bar"><b style="font-size:16px">Restrições</b><span class="pil" title="Total">▤ ${S.restricoes.length}</span><span class="pil" title="Vencidas">⚠ ${S.restricoes.filter(vencida).length}</span><span class="pil" title="Concluídas">✓ ${S.restricoes.filter(r=>['Completo','Entregue'].includes(r.col)).length}</span><span class="sp"></span><button class="ic" id="vf" title="Filtros">${FUNIL}</button><button class="pri" id="nr">Nova restrição</button></div>
+  view(abasR()+`<div class="bar"><b style="font-size:16px">Restrições</b><span class="pil" title="Total">▤ ${S.restricoes.length}</span><span class="pil" title="Vencidas">⚠ ${S.restricoes.filter(vencida).length}</span><span class="pil" title="Concluídas">✓ ${S.restricoes.filter(r=>['Completo','Entregue'].includes(r.col)).length}</span><span class="sp"></span><button class="ic" id="vf" title="Filtros">${FUNIL}</button><button class="pri" id="nr">Nova restrição</button></div>
   <div class="quadro-r"><div class="kanban" id="kb"></div><div class="filtros" id="fr" ${filtrosR?'':'hidden'}><h2>Filtros</h2>
    <label>Buscar<input id="rq" value="${esc(FR.q)}"></label><label>Responsável<select id="rr"><option value="">Todos</option>${resps.map(x=>`<option ${FR.resp===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label>Serviço<select id="rs"><option value="">Todos</option>${ACTS.map(a=>`<option value="${a.id}" ${FR.serv===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>
    <label>Prazo de<input type="date" id="rde" value="${FR.de}"></label><label>Até<input type="date" id="rate" value="${FR.ate}"></label><label><input type="checkbox" id="rv" ${FR.venc?'checked':''}> Só atrasadas</label><button id="lf">Limpar filtros</button></div></div>`);
-  $('#vf').onclick=()=>{filtrosR=!filtrosR;$('#fr').hidden=!filtrosR};$('#lf').onclick=()=>{Object.assign(FR,{resp:'',serv:'',q:'',venc:false,de:'',ate:''});V.restricoes()};
+  ligarR();$('#vf').onclick=()=>{filtrosR=!filtrosR;$('#fr').hidden=!filtrosR};$('#lf').onclick=()=>{Object.assign(FR,{resp:'',serv:'',q:'',venc:false,de:'',ate:''});V.restricoes()};
   $('#nr').onclick=()=>editarRestricao();$('#rq').oninput=e=>{FR.q=e.target.value;cartoes()};$('#rr').onchange=e=>{FR.resp=e.target.value;cartoes()};$('#rs').onchange=e=>{FR.serv=e.target.value;cartoes()};$('#rv').onchange=e=>{FR.venc=e.target.checked;cartoes()};$('#rde').onchange=e=>{FR.de=e.target.value;cartoes()};$('#rate').onchange=e=>{FR.ate=e.target.value;cartoes()};
   cartoes();
 };
 function cartoes(){
   const l=S.restricoes.filter(r=>(!FR.resp||r.resp===FR.resp)&&(!FR.serv||r.serv===FR.serv)&&(!FR.venc||vencida(r))&&(!FR.de||r.prazo>=FR.de)&&(!FR.ate||r.prazo<=FR.ate)&&(r.desc+' '+r.detalhe).toLowerCase().includes(FR.q.toLowerCase())).sort((a,b)=>a.prazo.localeCompare(b.prazo));
   const ini=n=>n.split(/\s+/).map(p=>p[0]).slice(0,2).join('').toUpperCase();
-  $('#kb').innerHTML=COLS.map(c=>{const x=l.filter(r=>r.col===c);return `<div class="col" data-c="${c}"><div class="tit">${c}<span class="pil">${x.length}</span></div>${x.map(r=>`<div class="tk ${vencida(r)?'v':''}" draggable="true" data-id="${esc(r.id)}"><b>${esc(r.desc)}</b><div class="mute">${esc(AI[r.serv].name)}${r.lote?' · Casa '+r.lote:''}</div><span class="tag">${esc(r.tipo)}</span><div>${r.resp?`<span class="av" title="${esc(r.resp)}">${esc(ini(r.resp))}</span>`:''}</div><div class="rod"><span class="${vencida(r)?'late':''}">🗓 ${br(dn(r.prazo))}</span>${r.check.length?`<span>☑ ${r.check.filter(z=>z.f).length}/${r.check.length}</span>`:''}<span>💬 ${r.coment.length}</span></div></div>`).join('')}</div>`}).join('');
+  $('#kb').innerHTML=COLS.map(c=>{const x=l.filter(r=>r.col===c);return `<div class="col" data-c="${c}"><div class="tit">${c}<span class="pil">${x.length}</span></div>${x.map(r=>`<div class="tk ${vencida(r)?'v':''}" draggable="true" data-id="${esc(r.id)}"><b>${esc(r.desc)}</b><div class="mute">${esc(AI[r.serv].name)}${r.lote?' · Casa '+r.lote:''}</div><span class="tag">${esc(r.tipo)}</span><div>${r.resp?`<span class="av" title="${esc(r.resp)}">${esc(ini(r.resp))}</span>`:''}</div><div class="rod"><span class="${vencida(r)?'late':''}">🗓 ${br(dn(r.prazo))}</span>${r.check.length?`<span>☑ ${r.check.filter(z=>z.f).length}/${r.check.length}</span>`:''}<span>💬 ${r.coment.length}</span></div><div class="setas"><button data-s="-1" title="Voltar uma etapa" ${COLS.indexOf(r.col)===0?'disabled':''}>‹</button><button data-s="1" title="Avançar uma etapa" ${COLS.indexOf(r.col)===COLS.length-1?'disabled':''}>›</button></div></div>`).join('')}</div>`}).join('');
   const kb=$('#kb');
-  kb.onclick=e=>{const t=e.target.closest('.tk');if(t)editarRestricao(S.restricoes.find(r=>r.id===t.dataset.id))};
+  kb.onclick=e=>{const s=e.target.closest('[data-s]');if(s){const r=S.restricoes.find(r=>r.id===s.closest('.tk').dataset.id),x=kb.scrollLeft;mudarCol(r,COLS[COLS.indexOf(r.col)+ +s.dataset.s]);gravar('restricoes');V.restricoes();$('#kb').scrollLeft=x;return}const t=e.target.closest('.tk');if(t)editarRestricao(S.restricoes.find(r=>r.id===t.dataset.id))};
   kb.ondragstart=e=>e.dataTransfer.setData('text',e.target.dataset.id);
   kb.ondragover=e=>{const c=e.target.closest('.col');if(c){e.preventDefault();$$('.col').forEach(x=>x.classList.toggle('over',x===c))}};
   kb.ondrop=e=>{const c=e.target.closest('.col'),r=S.restricoes.find(x=>x.id===e.dataTransfer.getData('text'));if(!c||!r)return;e.preventDefault();mudarCol(r,c.dataset.c);gravar('restricoes');V.restricoes()};
   kb.ondragend=()=>$$('.col').forEach(x=>x.classList.remove('over'));
 }
 const agora=()=>new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
-function mudarCol(r,c){if(r.col!==c){r.hist.push({d:agora(),t:`Movida de ${r.col} para ${c}`});r.col=c}}
+function marcarFim(r,antes){if(!concluida(r))r.fim='';else if(!antes)r.fim||=iso(HOJE)}
+function mudarCol(r,c){if(r.col!==c){r.hist.push({d:agora(),t:`Movida de ${r.col} para ${c}`});const antes=concluida(r);r.col=c;marcarFim(r,antes)}}
 function editarRestricao(r,ini={}){
   const x=r||{id:String(Date.now()),serv:ini.serv||'',lote:ini.lote||'',tipo:'Material',desc:'',detalhe:'',resp:'',prazo:iso(HOJE+7),ant:null,col:'A iniciar',check:[],coment:[],hist:[]};
   dialogo(`<h2>${r?'Restrição':'Nova restrição'}</h2><label>Título<input name="desc" required value="${esc(x.desc)}"></label>
@@ -592,9 +711,9 @@ function editarRestricao(r,ini={}){
   ${x.hist.length?'<h2>Histórico</h2>'+x.hist.map(h=>`<div class="mute">${esc(h.d)} · ${esc(h.t)}</div>`).join(''):''}
   ${r?'<p><button type="button" id="rdel" class="late">Excluir restrição</button></p>':''}`,f=>{
     const col=f.get('col');Object.assign(x,{desc:f.get('desc'),serv:f.get('serv'),lote:f.get('lote'),tipo:f.get('tipo'),resp:f.get('resp'),prazo:f.get('prazo'),ant:f.get('ant')===''?null:+f.get('ant'),detalhe:f.get('detalhe'),check:f.get('check').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const [t,resp='',n='']=s.split('|').map(q=>q.trim());return {f:/^x /i.test(t),t:t.replace(/^x /i,''),resp,ant:/^\d+$/.test(n)?+n:null}})});
-    x.prazo=prazoLigado(x);
+    if(!x.fim)x.prazo=prazoLigado(x);
     if(f.get('com').trim())x.coment.push({d:agora(),t:f.get('com').trim()});
-    if(r)mudarCol(x,col);else{x.col=col;x.hist.push({d:agora(),t:'Criada'});S.restricoes.push(x)}
+    if(r)mudarCol(x,col);else{x.col=col;marcarFim(x);x.hist.push({d:agora(),t:'Criada'});S.restricoes.push(x)}
     gravar('restricoes');V[aba]()});
   if(r)$('#rdel').onclick=()=>{if(confirm('Excluir esta restrição?')){S.restricoes=S.restricoes.filter(z=>z!==r);gravar('restricoes');$('#dlg').close();V[aba]()}};
 }
