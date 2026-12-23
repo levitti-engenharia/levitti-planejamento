@@ -255,6 +255,30 @@ button.fab{border-radius:50%}
  .crono{height:80vh}
 }
 @media print{header .logo{display:none}}
+/* painel Funcionalidades */
+#side{width:min(344px,100vw);padding:0;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;box-shadow:-12px 0 32px #0b144033}
+#side .ftopo{display:flex;align-items:center;gap:12px;padding:14px 16px;background:linear-gradient(110deg,var(--navy),#0b6c93 65%,var(--teal));color:#fff}
+#side .ftopo div{flex:1}
+#side .ftopo b{display:block;font-size:17px;font-weight:600}
+#side .ftopo small{font-size:12px;opacity:.85}
+#side #fx{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0;padding:0;border:0;border-radius:50%;background:#ffffff26;color:#fff}
+#side #fx:hover{background:#ffffff47}
+#side .fcorpo{overflow:auto;padding:4px 12px 16px}
+#side .fsec{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:14px 4px 6px}
+#side .fi{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 6px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;text-align:left}
+#side .fi:hover{border-color:var(--teal);background:#f3fbfa;box-shadow:0 3px 10px #0b14401a}
+#side .fico{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;background:#e3f4f2;color:#0b6c93}
+#side .fico svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#side .ftx{flex:1;min-width:0}
+#side .ftx b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+#side .ftx small{display:block;font-size:12px;color:var(--mute);line-height:1.3}
+#side .seta{font-style:normal;font-size:20px;color:#9aa1b4}
+#side .chave{flex:none;width:36px;height:20px;border-radius:10px;background:#c3c8d4;position:relative;transition:background .15s}
+#side .chave::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .15s}
+#side [aria-checked=true] .chave{background:var(--teal)}
+#side [aria-checked=true] .chave::after{left:18px}
+#side .perigo .fico{background:#fdeaea;color:#c62828}
+#side .perigo:hover{border-color:#c62828;background:#fff8f8}
 </style>
 </head>
 <body>
@@ -573,12 +597,23 @@ function editar(ks){
 }
 function funcoes(){
   const s=$('#side');s.hidden=!s.hidden;if(s.hidden)return;
-  const liga=(k,n)=>[`${F[k]?'✓ ':''}${n}`,()=>{F[k]=!F[k];desenhar();s.hidden=true;funcoes()}];
-  const itens=['Análises',liga('atraso','Mostrar só atrasos'),['Reprogramação automática',reprogramar],liga('base','Mostrar linha de base'),liga('links','Mostrar vínculos'),['Salvar versão deste cenário',()=>{const n=prompt('Nome da versão','Cenário '+(S.versoes.length+1));if(n){S.versoes.push({nome:n,data:iso(HOJE),plano:copia()});gravar('versoes');s.hidden=true;funcoes()}}],
-   ...S.versoes.map((v,i)=>[`Abrir versão: ${v.nome} (${br(dn(v.data))})`,()=>{desfazer.push(copia());S.plano=limpar({plano:v.plano}).plano;s.hidden=true;salvarPlano()}]),['Voltar ao cronograma do app (tudo)',()=>{if(confirm('Descartar todos os ajustes de datas feitos aqui?')){desfazer.push(copia());S.plano={};s.hidden=true;salvarPlano()}}],
-   'Saída',['Imprimir',()=>{s.hidden=true;print()}],['Exportar para planilha (.csv)',exportar]];
-  s.innerHTML='<div class="bar"><b style="flex:1">Funcionalidades</b><span><button id="fx" style="margin:0">✕</button></span></div>'+itens.map((x,i)=>typeof x==='string'?`<div class="mute">${x}</div>`:`<button data-i="${i}">${esc(x[0])}</button>`).join('');
-  s.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='fx')s.hidden=true;else itens[b.dataset.i][1]()};
+  /* cada item: ícone, nome, explicação, ação; "on" vira chave liga/desliga */
+  const item=(ico,nome,desc,f,extra)=>({ico,nome,desc,f,...extra});
+  const liga=(k,ico,n,d)=>item(ico,n,d,()=>{F[k]=!F[k];desenhar();s.hidden=true;funcoes()},{on:!!F[k]});
+  const itens=['O que mostrar',
+   liga('atraso','M12 3 2 20h20L12 3zM12 10v4M12 17v.5','Só atrasos','Esconde o que está em dia'),
+   liga('base','M4 7h16M4 12h10M4 17h13','Linha de base','Data original sob cada barra'),
+   liga('links','M5 6h6v12h8M16 15l3 3-3 3','Vínculos','Setas entre serviços ligados'),
+   'Reprogramar',
+   item('M20 11a8 8 0 1 0-2 6M20 5v6h-6','Reprogramação automática','Puxa os atrasados para hoje',reprogramar),
+   item('M5 4h11l3 3v13H5zM8 4v5h7M8 20v-6h8v6','Salvar versão','Guarda este cenário para comparar',()=>{const n=prompt('Nome da versão','Cenário '+(S.versoes.length+1));if(n){S.versoes.push({nome:n,data:iso(HOJE),plano:copia()});gravar('versoes');s.hidden=true;funcoes()}}),
+   ...S.versoes.map(v=>item('M3 6h6l2 2h10v11H3z',v.nome,'Abrir versão salva em '+br(dn(v.data)),()=>{desfazer.push(copia());S.plano=limpar({plano:v.plano}).plano;s.hidden=true;salvarPlano()})),
+   item('M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10','Voltar ao cronograma do app','Descarta todos os ajustes de datas',()=>{if(confirm('Descartar todos os ajustes de datas feitos aqui?')){desfazer.push(copia());S.plano={};s.hidden=true;salvarPlano()}},{perigo:true}),
+   'Saída',
+   item('M7 9V3h10v6M7 18H4v-8h16v8h-3M7 14h10v7H7z','Imprimir','Cronograma no papel ou em PDF',()=>{s.hidden=true;print()}),
+   item('M12 3v12M7 11l5 5 5-5M4 20h16','Exportar planilha','Arquivo .csv para o Excel',exportar)];
+  s.innerHTML='<div class="ftopo"><div><b>Funcionalidades</b><small>Cronograma</small></div><button id="fx" title="Fechar">✕</button></div><div class="fcorpo">'+itens.map((x,i)=>typeof x==='string'?`<div class="fsec">${x}</div>`:`<button class="fi${x.perigo?' perigo':''}" data-i="${i}"${x.on!=null?` role="switch" aria-checked="${x.on}"`:''}><span class="fico"><svg width="20" height="20" viewBox="0 0 24 24"><path d="${x.ico}"/></svg></span><span class="ftx"><b>${esc(x.nome)}</b><small>${esc(x.desc)}</small></span>${x.on!=null?'<i class="chave"></i>':'<i class="seta">›</i>'}</button>`).join('')+'</div>';
+  s.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='fx')s.hidden=true;else itens[b.dataset.i].f()};
 }
 function reprogramar(){
   if(!confirm('Cada serviço atrasado passa a começar hoje, mantendo durações e a ordem das casas. A ordem ENTRE serviços só é respeitada onde houver vínculos, então o fim pode ficar otimista. Dá para desfazer.'))return;
