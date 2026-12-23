@@ -254,7 +254,7 @@ function indicadores(){
   const T=totalPac(),P=pontos('prev'),R=pontos('real'),B=pontos('base'),p=acum(P,HOJE)/T,r=acum(R,HOJE)/T,b=acum(B,HOJE)/T;
   let d=P[0][0];while(d<HOJE&&acum(P,d)<r*T)d++;
   let g=0,gt=0;for(const a of ACTS){LOTS.forEach((l,i)=>g+=feito(a,i));gt+=LOTS.length}
-  return {T,p,r,b,idp:p?r/p:1,atraso:HOJE-d,geral:g/gt,saldo:comCron().reduce((s,a)=>s+Math.max(0,a.be.filter(x=>x!=null&&x<=HOJE).length-a.done.filter(x=>x!=null).length),0)};
+  return {T,p,r,b,idp:p?r/p:1,atraso:HOJE-d,geral:g/gt,saldo:comCron().reduce((s,a)=>s+Math.max(0,a.be.filter(x=>x!=null&&x<=HOJE).length-Math.round(LOTS.reduce((t,l,i)=>t+feito(a,i),0))),0)};
 }
 
 /* ---------- gráficos ---------- */
@@ -524,7 +524,7 @@ function listaPac(){
 }
 async function reduzir(f){const b=await createImageBitmap(f),e=Math.min(1,720/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*e;c.height=b.height*e;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.6)}
 function medirUm(k){const [a,i,l]=partes(k);if(a.done[i]!=null)return alert('Esta casa já está concluída no aplicativo desde '+br(a.done[i])+'.');
-  dialogo(`<h2>Medir ${esc(a.name)} · ${l}</h2><label>Data<input type="date" name="d" value="${iso(HOJE)}" required></label><label>Executado (%)<input type="number" name="p" min="0" max="100" required value="${Math.round(feito(a,i)*100)}"></label>`,f=>{const data=f.get('d');let m=S.medicoes.find(x=>x.data===data);if(!m)S.medicoes.push(m={id:String(Date.now()),data,itens:{},notas:{},fotos:{}});m.itens[k]=+f.get('p');gravar('medicoes');indexarMed();V[aba]()})}
+  dialogo(`<h2>Medir ${esc(a.name)} · ${l}</h2><label>Data<input type="date" name="d" value="${iso(HOJE)}" required></label><label>Executado (%)<input type="number" name="p" min="0" max="100" required value="${Math.round(feito(a,i)*100)}"></label>`,f=>{const data=f.get('d');let m=[...S.medicoes].reverse().find(x=>x.data===data);if(!m)S.medicoes.push(m={id:String(Date.now()),data,itens:{},notas:{},fotos:{}});m.itens[k]=+f.get('p');gravar('medicoes');indexarMed();V[aba]()})}
 function relatorioMed(m){
   const d=dn(m.data),ids=[...new Set([...Object.keys(m.itens).map(k=>k.split('|')[0]),...Object.keys(m.notas),...Object.keys(m.fotos),...Object.keys(m.motivos||{}).filter(k=>m.motivos[k])])].filter(id=>AI[id]),T=totalPac();
   view(`<div class="bar noprint"><button id="vv">Voltar</button><button class="pri" id="ip">Imprimir ou salvar em PDF</button></div><div class="card"><h2>Residencial Levitti Promissão · Medição de ${br(d)}</h2><div>Previsto na data: <b>${pc(acum(pontos('prev'),d)/T)}</b> · Realizado: <b>${pc(acum(pontos('real'),d)/T)}</b></div>
