@@ -255,6 +255,9 @@ button.fab{border-radius:50%}
  .crono{height:80vh}
 }
 @media print{header .logo{display:none}}
+.ajl{display:flex;align-items:center;gap:10px;min-width:0}.ajl #aj{flex:1;min-width:0}
+.crono .ajl #enq{flex:none;margin:3px 0 3px 12px;padding:4px 12px;font-size:12.5px;font-weight:600;border:1px solid var(--pri);border-radius:16px;background:var(--pri);color:#fff}
+.crono .ajl #enq:hover{background:var(--navy)}
 /* painel Funcionalidades */
 #side{width:min(344px,100vw);padding:0;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;box-shadow:-12px 0 32px #0b144033}
 #side .ftopo{display:flex;align-items:center;gap:12px;padding:14px 16px;background:linear-gradient(110deg,var(--navy),#0b6c93 65%,var(--teal));color:#fff}
@@ -458,7 +461,7 @@ function painelFin(){
 }
 
 /* ----- Cronograma (linha de balanço) ----- */
-const F={filtros:false,quad:'A',dia:44,serv:'',atraso:false,base:false,links:true,visao:'tempo',sel:['40','50','52']};
+const F={filtros:false,quad:'',dia:44,serv:'',atraso:false,base:false,links:true,visao:'tempo',sel:['40','50','52']};
 const VISOES=[['tempo','Linha de balanço'],['quadro','Quadro por casa'],['ritmo','Ritmo'],['cenarios','Cenários']];
 const barraVisao=()=>`<div class="bar noprint seg">${VISOES.map(([k,n])=>`<button data-v="${k}" aria-pressed="${F.visao===k}">${n}</button>`).join('')}</div>`;
 const ligarVisao=()=>$$('[data-v]').forEach(b=>b.onclick=()=>{F.visao=b.dataset.v;V.cronograma()});
@@ -475,8 +478,8 @@ function celQuadro(a,g){
 }
 function outraVisao(){
   const acts=F.sel.map(id=>AI[id]).filter(a=>a?.be),idx=LOTS.map((l,i)=>i).filter(i=>!F.quad||LOTS[i][0]===F.quad);
-  view(`<div class="card">${barraVisao()}<div class="bar"><select id="fq" ${F.visao==='ritmo'?'hidden':''}>${['','A','B','C','D'].map(q=>`<option value="${q}" ${F.quad===q?'selected':''}>${q?'Quadra '+q:'Todas as quadras'}</option>`).join('')}</select><select id="ad"><option value="">+ Serviço (até 5)…</option>${comCron().filter(a=>!F.sel.includes(a.id)).map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select>${acts.map((a,n)=>`<button data-x="${a.id}" title="Tirar"><i style="display:inline-block;width:10px;height:10px;background:${PALETA[n]}"></i> ${esc(a.name)} ×</button>`).join('')}</div><div id="ov"></div></div>`);
-  ligarVisao();$('#fq').onchange=e=>{F.quad=e.target.value;outraVisao()};$('#ad').onchange=e=>{if(e.target.value&&F.sel.length<5){F.sel.push(e.target.value);outraVisao()}};
+  view(`<div class="card">${barraVisao()}<div class="bar"><select id="ad"><option value="">+ Serviço (até 5)…</option>${comCron().filter(a=>!F.sel.includes(a.id)).map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select>${acts.map((a,n)=>`<button data-x="${a.id}" title="Tirar"><i style="display:inline-block;width:10px;height:10px;background:${PALETA[n]}"></i> ${esc(a.name)} ×</button>`).join('')}</div><div id="ov"></div></div>`);
+  ligarVisao();$('#ad').onchange=e=>{if(e.target.value&&F.sel.length<5){F.sel.push(e.target.value);outraVisao()}};
   $$('[data-x]').forEach(b=>b.onclick=()=>{F.sel=F.sel.filter(x=>x!==b.dataset.x);outraVisao()});
   if(!acts.length){$('#ov').innerHTML='<p class="mute">Escolha um serviço.</p>';return}
   if(F.visao==='quadro'){
@@ -492,15 +495,14 @@ const FUNIL='<svg width="18" height="18" viewBox="0 0 24 24" style="fill:current
 V.cronograma=()=>{
   if(F.visao==='cenarios')return verCenarios();
   if(F.visao!=='tempo')return outraVisao();
-  view(`<div class="crono"><div class="ctop noprint">${barraVisao().replace('bar noprint','bar')}<select id="fz">${[[44,'Dias'],[18,'Semanas'],[6,'Meses']].map(([v,n])=>`<option value="${v}" ${F.dia===v?'selected':''}>${n}</option>`).join('')}</select><span class="sp"></span>
+  view(`<div class="crono"><div class="ctop noprint">${barraVisao().replace('bar noprint','bar')}<select id="fz">${[[44,'Dias'],[18,'Semanas'],[6,'Meses'],...([44,18,6].includes(F.dia)?[]:[[F.dia,'Atividade inteira']])].map(([v,n])=>`<option value="${v}" ${F.dia===v?'selected':''}>${n}</option>`).join('')}</select><span class="sp"></span>
    <div class="fins">Fim atual: <b>${br(fimDe('be'))}</b><br>Fim da linha de base: <b>${br(fimDe('lbe'))}</b><br>Previsão pelo ritmo: <b class="late">${br(previsao().fim)}</b></div>
    <button class="ic" id="un" title="Desfazer" ${desfazer.length?'':'disabled'}>↶</button><button class="ic" id="hj" title="Ir para hoje">◎</button><button class="ic" id="vl" title="Mostrar vínculos" aria-pressed="${F.links}">⇄</button><button class="ic" id="ff" title="Filtros" aria-pressed="${F.filtros}">${FUNIL}</button><button class="fab" id="fn" title="Funcionalidades">☰</button></div>
    <div class="cfiltros noprint" ${F.filtros?'':'hidden'}>
-   <select id="fq">${['','A','B','C','D'].map(q=>`<option value="${q}" ${F.quad===q?'selected':''}>${q?'Quadra '+q:'Todas as quadras'}</option>`).join('')}</select>
    <select id="fs"><option value="">Todos os serviços</option>${comCron().map(a=>`<option value="${a.id}" ${F.serv===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
    </div>
-   <div class="mute noprint" id="aj"></div><div class="scroll" id="lob"></div></div>`);
-  $('#fq').onchange=e=>{F.quad=e.target.value;V.cronograma()};$('#fs').onchange=e=>{F.serv=e.target.value;V.cronograma()};$('#fz').onchange=e=>{F.dia=+e.target.value;V.cronograma()};
+   <div class="ajl noprint"><button id="enq" hidden></button><div class="mute" id="aj"></div></div><div class="scroll" id="lob"></div></div>`);
+  $('#fs').onchange=e=>{F.serv=e.target.value;V.cronograma()};$('#enq').onclick=enquadrar;$('#fz').onchange=e=>{ANTES=null;F.dia=+e.target.value;V.cronograma()};
   $('#ff').onclick=()=>{F.filtros=!F.filtros;V.cronograma()};$('#vl').onclick=()=>{F.links=!F.links;V.cronograma()};
   $('#un').onclick=()=>{S.plano=desfazer.pop();salvarPlano()};$('#fn').onclick=funcoes;
   ligarVisao();desenhar();$('#hj').onclick=()=>irHoje();irHoje();
@@ -510,7 +512,7 @@ const irHoje=()=>{const c=$('#lob');c.scrollLeft=Math.max(0,XH-c.clientWidth*.55
 function desenhar(){
   const c=$('#lob'),dia=F.dia,L=114,T=dia>=16?48:34,sub=22,servs=comCron().filter(a=>!F.serv||a.id===F.serv);
   const idx=LOTS.map((l,i)=>i).filter(i=>!F.quad||LOTS[i][0]===F.quad);
-  const x0=Math.min(HOJE,...servs.flatMap(a=>idx.map(i=>a.bs[i]).filter(x=>x!=null)))-3,fimLB=fimDe('lbe'),x1=Math.max(fimLB+14,fimDe('be')+14,HOJE+14,dn('2027-12-31'));
+  const x0=Math.min(HOJE,...servs.flatMap(a=>a.bs.filter(x=>x!=null)))-3,fimLB=fimDe('lbe'),x1=Math.max(fimLB+14,fimDe('be')+14,HOJE+14,dn('2027-12-31'));
   const W=L+(x1-x0+1)*dia,X=d=>L+(d-x0)*dia;XH=X(HOJE);
   let y=T,hl='',bl='',casas='';const pos={};
   duplas(idx).reverse().forEach(g=>{
@@ -538,19 +540,49 @@ function desenhar(){
     if(dt.getUTCDate()===1||d===x0)topo+=`<line x1="${x}" x2="${x}" y1="0" y2="${T}" stroke="#bbb"/><text x="${x+4}" y="13" style="fill:#222;font-weight:600">${mesDe(d).replace(/\d\d$/,dt.getUTCFullYear())}</text>`}
   let lk='';if(F.links)for(const [a,b] of S.vinculos){const p=pos[a],q=pos[b];if(p&&q)lk+=`<path d="M${p[1]},${p[2]} H${p[1]+6} V${q[2]} H${q[0]}" fill="none" stroke="#e00000" stroke-width="1.2"/><circle cx="${q[0]}" cy="${q[2]}" r="2.5" fill="#e00000"/>`}
   const ult=S.medicoes.map(m=>dn(m.data)).sort((a,b)=>b-a)[0];
-  const v=(d,cor,tip)=>`<rect x="${X(d)}" y="${T}" width="3" height="${H-T}" fill="${cor}" data-tip="${tip}"/>`;
-  c.innerHTML=`<svg width="${W}" height="${H}">${fundo}${hl}${bl}<g pointer-events="none">${lk}</g><rect x="${X(HOJE)}" y="${T}" width="${Math.max(4,dia)}" height="${H-T}" fill="#3b82f6" opacity=".3" pointer-events="none"/>${v(fimLB+1,'#c00000','Fim da linha de base')}${ult!=null?v(ult+1,'#0a8a2f','Última medição: '+br(ult)):''}<g class="ft">${topo}</g><g class="fe"><rect width="${L}" height="${H}" fill="#fff"/><line x1="${L}" x2="${L}" y1="0" y2="${H}" stroke="#bbb"/>${casas}</g><g class="fc"><rect width="${L}" height="${T}" fill="#f1f3f6"/><text x="8" y="13">Mês</text><text x="8" y="29">Semana</text>${dia>=16?'<text x="8" y="44">Dia</text>':''}</g></svg>`;
+  const v=(d,cor,tip)=>`<rect x="${X(d)}" y="${T}" width="14" opacity=".85" height="${H-T}" fill="${cor}" data-tip="${tip}"/>`;
+  c.innerHTML=`<svg width="${W}" height="${H}">${fundo}${hl}${bl}<g pointer-events="none">${lk}</g><rect x="${X(HOJE)}" y="${T}" width="${Math.max(4,dia)}" height="${H-T}" fill="#3b82f6" opacity=".3" pointer-events="none"/>${v(fimLB+1,'#c00000','Fim da linha de base')}${ult!=null?v(ult+1,'#0a8a2f','Última medição: '+br(ult)):''}<g class="guia" pointer-events="none"></g><g class="fm" pointer-events="none">${rotulo(X(HOJE)+Math.max(4,dia)/2-LM/2,'Hoje',T).replace('fill:#fff','fill:#0b3d91')}${rotulo(X(fimLB+1),'Fim da linha de base',T)}${ult!=null?rotulo(X(ult+1),'Última medição',T):''}<g class="guiaf"></g></g><g class="ft">${topo}<g class="guiat" pointer-events="none"></g></g><g class="fe"><rect width="${L}" height="${H}" fill="#fff"/><line x1="${L}" x2="${L}" y1="0" y2="${H}" stroke="#bbb"/>${casas}</g><g class="fc"><rect width="${L}" height="${T}" fill="#f1f3f6"/><text x="8" y="13">Mês</text><text x="8" y="29">Semana</text>${dia>=16?'<text x="8" y="44">Dia</text>':''}</g></svg>`;
   const [ft,fe,fc]=['.ft','.fe','.fc'].map(s=>c.querySelector(s));
-  c.onscroll=()=>{ft.setAttribute('transform',`translate(0,${c.scrollTop})`);fe.setAttribute('transform',`translate(${c.scrollLeft},0)`);fc.setAttribute('transform',`translate(${c.scrollLeft},${c.scrollTop})`)};c.onscroll();
+  c.onscroll=()=>{ft.setAttribute('transform',`translate(0,${c.scrollTop})`);fe.setAttribute('transform',`translate(${c.scrollLeft},0)`);fc.setAttribute('transform',`translate(${c.scrollLeft},${c.scrollTop})`);c.querySelector('.fm').setAttribute('transform',`translate(0,${c.scrollTop})`)};c.onscroll();
   $('#aj').textContent=ligando?'Clique no bloco que só pode começar depois do escolhido (Esc cancela).':'Passe o mouse para detalhes. Clique seleciona (Ctrl para vários). Arraste para reprogramar. Botão direito ou duplo clique abre as ações.';
   let toque=false;c.onpointerdown=e=>{toque=e.pointerType==='touch';arrastar(e)};
-  c.onclick=e=>{const g=e.target.closest('.blk');if(!g||!toque||ligando)return;const K=ksDe(g);selec=new Set(K);marcar();menu(e.clientX,e.clientY,K,tipBloco(K))};
+  GUIA={X,T,H,ajuda:$('#aj').textContent};guias(FIXA);
+  c.onclick=e=>{const g=e.target.closest('.blk');if(!g&&!ligando){selec.clear();FIXA=[];marcar()}if(!g||!toque||ligando)return;const K=ksDe(g);selec=new Set(K);marcar();menu(e.clientX,e.clientY,K,tipBloco(K))};
   c.oncontextmenu=e=>{const g=e.target.closest('.blk');if(!g)return;e.preventDefault();const K=ksDe(g);if(!K.every(k=>selec.has(k))){selec=new Set(K);marcar()}menu(e.clientX,e.clientY,K)};
   c.ondblclick=e=>{const g=e.target.closest('.blk');if(g)editar(ksDe(g))};
-  c.onpointermove=e=>{const g=e.target.closest('.blk');if(g&&!e.buttons)dica(e,tipBloco(ksDe(g)));else if(!e.target.dataset.tip)$('#tip').hidden=true};
-  c.onpointerleave=e=>{if(e.pointerType!=='touch')$('#tip').hidden=true};
+  c.onpointermove=e=>{const g=e.target.closest('.blk');if(!e.buttons&&g&&!selec.size){FIXA=ksDe(g);guias(FIXA)}if(g&&!e.buttons)dica(e,tipBloco(ksDe(g)));else if(!e.target.dataset.tip)$('#tip').hidden=true};
+  c.onpointerleave=e=>{if(e.pointerType!=='touch'){$('#tip').hidden=true}};
 }
-const marcar=()=>$$('#lob .blk').forEach(g=>g.classList.toggle('sel',ksDe(g).some(k=>selec.has(k))));
+const marcar=()=>{$$('#lob .blk').forEach(g=>g.classList.toggle('sel',ksDe(g).some(k=>selec.has(k))));if(selec.size)FIXA=[...selec];guias(FIXA)};
+/* linhas verticais da atividade: começo da 1ª casa e fim do último lote, na obra toda; d = dias arrastados */
+const LM=14; /* largura das faixas */
+const rotulo=(x,txt,y)=>`<text transform="rotate(90 ${x+LM/2} ${y+6})" x="${x+LM/2}" y="${y+10}" style="fill:#fff;font-size:11.5px;font-weight:700">${esc(txt)}</text>`;
+let GUIA=null,FIXA=[]; /* FIXA: atividade cujas linhas continuam na tela sem o cursor */
+function guias(ks,d=0){
+  const gl=$('#lob .guia'),gt=$('#lob .guiat'),gf=$('#lob .guiaf');if(!gl||!GUIA)return;
+  const aj=$('#aj'),bt=$('#enq');bt.hidden=!(ANTES||ks.length||F.serv);bt.textContent=ANTES?'Voltar à visão anterior':'Ver as duas linhas na tela';if(!ks.length&&F.serv)ks=[F.serv+'|'+LOTS[0]];
+  const servs=[...new Set(ks.map(k=>partes(k)[0]).filter(a=>a?.bs))];
+  const C=servs.flatMap(a=>LOTS.map((l,i)=>{const m=d&&selec.has(a.id+'|'+l)?d:0;return a.bs[i]==null?null:{l,s:a.bs[i]+m,e:a.be[i]+m}}).filter(Boolean));
+  if(!C.length){gl.innerHTML=gt.innerHTML=gf.innerHTML='';aj.textContent=GUIA.ajuda;return}
+  const p=C.reduce((x,y)=>y.s<x.s?y:x),u=C.reduce((x,y)=>y.e>x.e?y:x),ini=p.s,fim=u.e,{X,T,H}=GUIA,x1=X(ini),x2=X(fim+1)-1,n=fim-ini+1;
+  GUIA.vao=[ini,fim];
+  if(!ligando)aj.textContent=`${servs.map(a=>a.name).join(' + ')}: 1ª casa (${p.l}) começa ${br(ini)} · último lote (${u.l}) termina ${br(fim)} · ${n} ${n>1?'dias':'dia'}`;
+  /* faixa colorida de alto a baixo, como um marco; o nome vai escrito no topo e acompanha a rolagem */
+  const nome=servs.map(a=>a.name).join(' + ');
+  const linha=(x,esq,cor)=>`<rect x="${esq?x-LM:x}" y="${T}" width="${LM}" height="${H-T}" fill="${cor}" opacity=".85"/>`;
+  const placa=(x,t,esq)=>{const w=t.length*6.6+12,px=esq?x-w:x;return `<rect x="${px}" y="${T-17}" width="${w}" height="17" rx="3" fill="var(--navy)"/><text x="${px+w/2}" y="${T-5}" text-anchor="middle" style="fill:#fff;font-size:11.5px;font-weight:600">${t}</text>`};
+  gl.innerHTML=linha(x1,true,'#0f8f86')+linha(x2,false,'#8e2440');
+  gf.innerHTML=rotulo(x1-LM,'Início · '+nome,T)+rotulo(x2,'Conclusão · '+nome,T);
+  gt.innerHTML=placa(x1,`Início ${br(ini)} · ${p.l}`,true)+placa(x2,`Conclusão ${br(fim)} · ${u.l}`,false);
+}
+/* encolhe o zoom até a atividade inteira caber; clicando de novo volta como estava */
+let ANTES=null;
+function enquadrar(){
+  if(ANTES){const a=ANTES;ANTES=null;F.dia=a.dia;V.cronograma();const c=$('#lob');c.scrollLeft=a.x;c.scrollTop=a.y;return}
+  const c=$('#lob');guias(FIXA);if(!GUIA.vao)return;const [ini,fim]=GUIA.vao,larg=c.clientWidth-114,marg=Math.min(206,larg*.28);
+  ANTES={dia:F.dia,x:c.scrollLeft,y:c.scrollTop};F.dia=Math.max(1,Math.min(44,Math.floor((larg-2*marg)/(fim-ini+1)*10)/10));V.cronograma();
+  const n=$('#lob');n.scrollTop=ANTES.y;n.scrollLeft=Math.max(0,GUIA.X(ini)-114-marg);n.onscroll();
+}
 const partes=k=>{const [id,l]=k.split('|');return [AI[id],LOTS.indexOf(l),l]};
 function tipBloco(K){const C=K.map(partes),[a,i]=C[0],ls=C.map(c=>c[2]),r=S.restricoes.filter(x=>x.serv===a.id&&x.col!=='Entregue'&&(!x.lote||ls.includes(x.lote))).length;
   const real=C.map(([,j,l])=>`Realizado${C.length>1?' '+l:''} ${pc(feito(a,j))}${a.done[j]!=null?' em '+br(a.done[j]):''}`).join('\n');
@@ -564,7 +596,7 @@ function arrastar(e){
   if(e.ctrlKey||e.metaKey){const tira=K.every(k=>selec.has(k));K.forEach(k=>tira?selec.delete(k):selec.add(k));marcar();return}
   if(!K.every(k=>selec.has(k))){selec=new Set(K);marcar()}
   const x=e.clientX,gs=$$('#lob .blk').filter(b=>ksDe(b).some(k=>selec.has(k)));let d=0;$('#tip').hidden=true;
-  const mv=ev=>{d=Math.round((ev.clientX-x)/F.dia);gs.forEach(b=>b.setAttribute('transform',`translate(${d*F.dia},0)`))};
+  const mv=ev=>{d=Math.round((ev.clientX-x)/F.dia);gs.forEach(b=>b.setAttribute('transform',`translate(${d*F.dia},0)`));guias([...selec],d)};
   const fim=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',cancela)};
   const up=()=>{fim();if(d)mover([...selec],d)},cancela=()=>{fim();gs.forEach(b=>b.removeAttribute('transform'))};addEventListener('pointercancel',cancela);
   addEventListener('pointermove',mv);addEventListener('pointerup',up);
@@ -903,7 +935,7 @@ V.relatorios=()=>{
 /* ---------- geral ---------- */
 function dica(e,t){const d=$('#tip');d.textContent=t;d.hidden=false;d.style.left=Math.min(e.clientX+12,innerWidth-d.offsetWidth-8)+'px';d.style.top=Math.min(e.clientY+12,innerHeight-d.offsetHeight-8)+'px'}
 document.addEventListener('pointermove',e=>{const t=e.target.dataset?.tip;if(t)dica(e,t);else if(!e.target.closest?.('#lob'))$('#tip').hidden=true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){ligando=null;$('#menu').hidden=$('#side').hidden=true;if(aba==='cronograma'&&F.visao==='tempo')desenhar()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){ligando=null;selec.clear();FIXA=[];$('#menu').hidden=$('#side').hidden=true;if(aba==='cronograma'&&F.visao==='tempo')desenhar()}});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menu'))$('#menu').hidden=true});
 const ICO={painel:'M3 21h18M5 21V10m5 11V4m5 17v-8m5 8V7',cronograma:'M3 6h9M8 12h11M5 18h9',medicoes:'M4 4h16v16H4zM8 12l3 3 5-6',restricoes:'M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z',programacao:'M4 6h16v15H4zM4 10h16M8 3v5m8-5v5',orcamento:'M12 3v18M17 7.5C16 5.8 14 5 12 5c-3 0-5 1.4-5 3.5 0 5 10 2.500 10 7 0 2.100-2 3.500-5 3.500-2.500 0-4.500-1-5.500-3',relatorios:'M6 3h9l4 4v14H6zM9 12h7M9 16h7'};
 const SUBS=['Geral','Curto prazo','Físico-financeiro'];
