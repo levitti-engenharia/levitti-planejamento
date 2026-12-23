@@ -426,9 +426,12 @@ function desenhar(){
     y+=h;hl+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#ddd"/>`});
   const H=Math.max(y,T+40);let fundo='',topo=`<rect width="${W}" height="${T}" fill="#f1f3f6"/>`;
   for(let d=x0;d<=x1;d++){const dt=new Date(d*DAY),s=dt.getUTCDay(),x=X(d);
-    if(s===0||s===6)fundo+=`<rect x="${x}" y="${T}" width="${dia}" height="${H-T}" fill="#eceef1"/>`;
-    if(dia>=16)topo+=`<text x="${x+dia/2}" y="44" text-anchor="middle" style="font-size:12.5px">${'DSTQQSS'[s]}</text>`;
-    if(s===1){fundo+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H}" stroke="#d5d9df"/>`;if(dia*7>=28)topo+=`<text x="${x+3}" y="29" style="font-size:12.5px">${String(dt.getUTCDate()).padStart(2,'0')}</text>`}
+    if(s===0||s===6)fundo+=`<rect x="${x}" y="${T}" width="${dia}" height="${H-T}" fill="#e2e5ea"/>`;
+    if(dia>=10){fundo+=`<line x1="${x-.5}" x2="${x-.5}" y1="${T}" y2="${H}" stroke="#d3d7de"/>`;topo+=`<line x1="${x-.5}" x2="${x-.5}" y1="${dia>=24?18:34}" y2="${T}" stroke="#d3d7de"/>`}
+    const num=String(dt.getUTCDate()).padStart(2,'0');
+    if(dia>=24)topo+=`<text x="${x+dia/2}" y="29" text-anchor="middle" style="font-size:12.5px">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][s]}</text><text x="${x+dia/2}" y="44" text-anchor="middle" style="font-size:13px;font-weight:600;fill:#222">${num}</text>`;
+    else if(dia>=16)topo+=`<text x="${x+dia/2}" y="44" text-anchor="middle" style="font-size:12.5px">${'DSTQQSS'[s]}</text>`;
+    if(s===1){fundo+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H}" stroke="#8b93a1" stroke-width="1.5"/>`;if(dia>=10)topo+=`<line x1="${x}" x2="${x}" y1="18" y2="${T}" stroke="#8b93a1" stroke-width="1.5"/>`;if(dia<24&&dia*7>=28)topo+=`<text x="${x+3}" y="29" style="font-size:12.5px">${num}</text>`}
     if(dt.getUTCDate()===1||d===x0)topo+=`<line x1="${x}" x2="${x}" y1="0" y2="${T}" stroke="#bbb"/><text x="${x+4}" y="13" style="fill:#222;font-weight:600">${mesDe(d)}</text>`}
   let lk='';if(F.links)for(const [a,b] of S.vinculos){const p=pos[a],q=pos[b];if(p&&q)lk+=`<path d="M${p[1]},${p[2]} H${p[1]+6} V${q[2]} H${q[0]}" fill="none" stroke="#e00000" stroke-width="1.2"/><circle cx="${q[0]}" cy="${q[2]}" r="2.5" fill="#e00000"/>`}
   const ult=S.medicoes.map(m=>dn(m.data)).sort((a,b)=>b-a)[0];
