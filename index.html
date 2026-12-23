@@ -286,8 +286,27 @@ button.fab{border-radius:50%}
 #side [aria-checked=true] .chave::after{left:18px}
 #side .perigo .fico{background:#fdeaea;color:#c62828}
 #side .perigo:hover{border-color:#c62828;background:#fff8f8}
-</style>
-</head>
+.leg span,.gradec button{border:1px solid transparent}
+.leg span{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12.5px;margin:0 6px 6px 0}
+.gradec{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-bottom:14px}
+.gradec button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;border-radius:8px}
+.gradec button b{font-size:14px}.gradec button small{font-size:11.5px}
+.gradec button:hover{border-color:var(--navy)}
+.mapa .feito{background:#d8f3e8;color:#0b6b4f}
+.mapa .andando{background:#fdf0c2;color:#7a5600}
+.mapa .atraso{background:#fde0da;color:#a3271a}
+.mapa .nao{background:#eceff3;color:#4a5568}
+.mapa .livre{background:#dbe9fb;color:#0b4a9e}
+#dlg{max-width:min(640px,96vw)}
+.pcts{display:inline-flex;gap:4px;flex-wrap:wrap}
+.pcts label{margin:0;position:relative}.pcts input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0;padding:0;border:0}
+.pcts span{display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.pcts input:checked+span{background:var(--pri);border-color:var(--pri);color:#fff}
+.pcts input:focus-visible+span{outline:2px solid var(--teal)}
+.lote{max-height:46vh;overflow-y:auto;overflow-x:hidden}
+.lote>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.lote>div[hidden]{display:none}
+</style></head>
 <body>
 <nav id="nav"></nav>
 <main>
@@ -800,8 +819,8 @@ function indicesR(){
 /* ----- Medições ----- */
 let med=null, medAba='atuais', busca='';
 V.medicoes=()=>med?editarMed():listaMed();
-let medTela='medicao', medSel=null, medBusca='';
-const abasMed=()=>`<div class="abas"><button data-mt="medicao" aria-pressed="${medTela==='medicao'}">Medição</button><button data-mt="relatorios" aria-pressed="${medTela==='relatorios'}">Relatórios</button></div>`;
+let medTela='mapa', medSel=null, medBusca='';
+const abasMed=()=>`<div class="abas"><button data-mt="mapa" aria-pressed="${medTela==='mapa'}">Mapa das casas</button><button data-mt="medicao" aria-pressed="${medTela==='medicao'}">Medição</button><button data-mt="relatorios" aria-pressed="${medTela==='relatorios'}">Relatórios</button></div>`;
 function listaMed(){
   const l=[...S.medicoes].sort((a,b)=>b.data.localeCompare(a.data)),m=l.find(x=>x.id===medSel);
   view(`<div class="medl"><aside class="hist"><b>Histórico de medições</b><input id="mh" placeholder="Buscar" value="${esc(medBusca)}"><div id="hl"></div></aside>
@@ -810,6 +829,7 @@ function listaMed(){
   hl();$('#mh').oninput=e=>{medBusca=e.target.value;hl()};
   $('#hl').onclick=e=>{const b=e.target.closest('[data-h]');if(b){medSel=b.dataset.h;medTela='medicao';listaMed()}};
   $$('[data-mt]').forEach(b=>b.onclick=()=>{medTela=b.dataset.mt;listaMed()});
+  $('#corpo').onclick=null;if(medTela==='mapa')return mapaCasas();
   if(medTela==='relatorios'){
     $('#corpo').innerHTML=`<div class="card"><h2>Medição por período</h2><div class="bar"><label>De <input type="date" id="mde" value="${PER.de}"></label><label>até <input type="date" id="mate" value="${PER.ate}"></label></div><div id="per"></div></div>`;
     $('#mde').onchange=$('#mate').onchange=()=>{PER.de=$('#mde').value||PER.de;PER.ate=$('#mate').value||PER.ate;periodo()};periodo();return}
@@ -823,6 +843,73 @@ function periodo(){
   const rows=ACTS.map(a=>{const tot=a.be?a.be.filter(x=>x!=null).length:0,n=LOTS.filter(l=>{const h=MED[a.id+'|'+l]||[],v=d=>h.reduce((r,[x,q])=>x<=d?q:r,0);return v(ate)>=1&&v(de-1)<1}).length,f=LOTS.reduce((s,l,i)=>s+feito(a,i,ate),0),prev=tot?a.be.filter(x=>x!=null&&x<=ate).length:0,fc=tot?LOTS.reduce((s,l,i)=>s+(a.be[i]!=null?feito(a,i,ate):0),0):0;no+=n;geral+=f;return {a,tot,n,f,prev,fc}});
   const um=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:1});
   $('#per').innerHTML=`<p>No período: <b>${no}</b> serviços × casas concluídos pelas medições · realizado geral até ${br(ate)}: <b>${pc(geral/(ACTS.length*LOTS.length))}</b></p><div class="scroll" style="max-height:420px"><table><tr><th>Serviço</th><th class="r">Medidas no período</th><th class="r">Casas feitas</th><th class="r">Previsto</th><th class="r">Realizado</th><th class="r">Diferença (casas)</th></tr>${rows.map(r=>`<tr><td>${esc(r.a.name)}</td><td class="r">${r.n||'–'}</td><td class="r">${um(r.f)} de ${LOTS.length}</td><td class="r">${r.tot?pc(r.prev/r.tot):'–'}</td><td class="r">${pc(r.tot?r.fc/r.tot:r.f/LOTS.length)}</td><td class="r ${r.tot&&r.fc<r.prev?'late':''}">${r.tot?(r.fc>r.prev?'+':'')+um(r.fc-r.prev):'–'}</td></tr>`).join('')}</table></div>`;
+}
+/* ----- Mapa das casas: medir por dupla, uma atividade por vez ----- */
+const MAPA={data:iso(HOJE),serv:''};
+const PASSOS=[0,25,50,75,100];
+const pctDe=x=>Math.round(x*100);
+/* dupla atrasada/liberada: olha o fim previsto e os vínculos criados no cronograma */
+function liberada(a,i,d){
+  const k=a.id+'|'+LOTS[i],antes=S.vinculos.filter(v=>v[1]===k).map(v=>partes(v[0])).filter(p=>p[0]);
+  return antes.length>0&&antes.every(([b,j])=>feito(b,j,d)>=1);
+}
+function situacao(a,g,d){
+  const v=g.reduce((s,i)=>s+feito(a,i,d),0)/g.length;
+  if(v>=1)return [v,'feito','Concluído'];
+  if(a.be&&g.some(i=>a.be[i]!=null&&a.be[i]<d&&feito(a,i,d)<1))return [v,'atraso','Atrasado'];
+  if(v>0)return [v,'andando','Em andamento'];
+  if(g.some(i=>liberada(a,i,d)))return [v,'livre','Liberado'];
+  return [v,'nao','Não iniciado'];
+}
+/* grava na medição da data escolhida (cria se não houver) e devolve false se o navegador não deixou */
+function registrar(data,itens,nota){
+  const antes=S.medicoes,lista=JSON.parse(JSON.stringify(antes));
+  let m=[...lista].reverse().find(x=>x.data===data);if(!m)lista.push(m={id:String(Date.now()),data,itens:{},notas:{},fotos:{}});
+  Object.assign(m.itens,itens);if(nota)m.notas[nota[0]]=[m.notas[nota[0]],nota[1]].filter(Boolean).join('\n');
+  S.medicoes=lista;if(!gravar('medicoes')){S.medicoes=antes;return false}indexarMed();return true;
+}
+const botoesPct=(nome,atual)=>`<span class="pcts">${PASSOS.map(p=>`<label><input type="radio" name="${nome}" value="${p}" ${p===atual?'checked':''}><span>${p}%</span></label>`).join('')}</span>`;
+/* casas que ainda podem ser medidas (as concluídas no aplicativo ficam travadas) */
+const abertas=(a,g,d)=>g.filter(i=>!(a.done[i]!=null&&a.done[i]<=d));
+const atualDe=(a,g,d)=>{const v=[...new Set(abertas(a,g,d).map(i=>pctDe(feito(a,i,d))))];return v.length===1?v[0]:null};
+function medirDupla(a,g){
+  const d=dn(MAPA.data),ab=abertas(a,g,d);
+  if(!ab.length)return alert('Estas casas já estão concluídas no aplicativo.');
+  dialogo(`<h2>${esc(a.name)} · casas ${nomeDupla(g)}</h2><p class="mute">Percentual acumulado em ${br(d)}: ${g.map(i=>LOTS[i]+' '+pctDe(feito(a,i,d))+'%').join(' · ')}</p>${botoesPct('p',atualDe(a,g,d))}<label>Observação<textarea name="obs" rows="2" style="width:100%"></textarea></label>`,f=>{
+    const p=f.get('p'),obs=f.get('obs').trim(),itens={};
+    if(p!=null)for(const i of ab)if(+p!==pctDe(feito(a,i,d)))itens[a.id+'|'+LOTS[i]]=+p;
+    if(!Object.keys(itens).length&&!obs)return;
+    if(!registrar(MAPA.data,itens,obs?[a.id,nomeDupla(g)+': '+obs]:null))return false;listaMed()});
+}
+function medirLote(a,grupos){
+  const d=dn(MAPA.data),L=grupos.map(g=>({g,ab:abertas(a,g,d)})).filter(x=>x.ab.length&&x.ab.some(i=>feito(a,i,d)<1))
+    .sort((x,y)=>(a.bs?.[x.g[0]]??1e9)-(a.bs?.[y.g[0]]??1e9));
+  if(!L.length)return alert('Todas as casas deste serviço já estão concluídas.');
+  dialogo(`<h2>Medir em lote · ${esc(a.name)}</h2><p class="mute">Percentual acumulado em ${br(d)}. Só muda o que você marcar.</p><div class="bar"><select id="lq" aria-label="Quadra"><option value="">Todas as quadras</option>${[...new Set(L.map(x=>LOTS[x.g[0]][0]))].sort().map(q=>`<option value="${q}">Quadra ${q}</option>`).join('')}</select><span class="mute">Avançar incompletos</span>${PASSOS.slice(1).map(p=>`<button type="button" data-av="${p}">${p}%</button>`).join('')}</div><div class="lote">${L.map((x,n)=>`<div data-q="${LOTS[x.g[0]][0]}" data-n="${n}"><b>${nomeDupla(x.g)}</b>${botoesPct('p'+n,atualDe(a,x.g,d))}</div>`).join('')}</div>`,f=>{
+    const itens={};L.forEach((x,n)=>{const p=f.get('p'+n);if(p!=null)for(const i of x.ab)if(+p!==pctDe(feito(a,i,d)))itens[a.id+'|'+LOTS[i]]=+p});
+    if(!Object.keys(itens).length)return;if(!registrar(MAPA.data,itens))return false;listaMed()});
+  const dl=$('#dlg');
+  dl.querySelector('#lq').onchange=e=>dl.querySelectorAll('.lote>div').forEach(r=>r.hidden=!!e.target.value&&r.dataset.q!==e.target.value);
+  dl.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>dl.querySelectorAll('.lote>div:not([hidden])').forEach(r=>{const x=L[+r.dataset.n],p=+b.dataset.av;
+    if(x.ab.every(i=>pctDe(feito(a,i,d))<p))r.querySelector(`input[value="${p}"]`).checked=true}));
+}
+function mapaCasas(){
+  if(!AI[MAPA.serv]){const hoje=a=>LOTS.reduce((s,l,i)=>s+(feito(a,i)<1&&a.bs?.[i]<=HOJE&&a.be[i]>=HOJE?1:0),0);MAPA.serv=[...ACTS].sort((x,y)=>hoje(y)-hoje(x))[0].id} /* começa no serviço com mais casas em andamento hoje */
+  const a=AI[MAPA.serv],d=dn(MAPA.data),grupos=duplas(LOTS.map((l,i)=>i));
+  const noDia=LOTS.reduce((s,l,i)=>s+feito(a,i,d)-feito(a,i,d-1),0),total=LOTS.reduce((s,l,i)=>s+feito(a,i,d),0);
+  const um=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:2});
+  const quadras=[...new Set(grupos.map(g=>LOTS[g[0]][0]))].sort();
+  $('#corpo').innerHTML=`<div class="card mapa"><div class="bar"><label>Data da produção <input type="date" id="mpd" value="${MAPA.data}"></label><select id="mps" aria-label="Serviço">${ACTS.map(x=>`<option value="${x.id}" ${x.id===a.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="pri" id="mpl">Medir em lote</button><button id="mph">Hoje</button></div>
+  <p><b>Em ${br(d)}: ${um(noDia)} casas equivalentes</b> · acumulado do serviço ${um(total)} de ${LOTS.length} (${pc(total/LOTS.length)})</p>
+  <p class="mute">Toque numa dupla para medir as duas casas juntas. "Liberado" aparece quando há vínculo no cronograma e o serviço anterior está concluído.</p>
+  <p class="leg"><span class="feito">Concluído</span><span class="andando">Em andamento</span><span class="atraso">Atrasado</span><span class="nao">Não iniciado</span><span class="livre">Liberado</span></p>
+  ${quadras.map(q=>{const gs=grupos.filter(g=>LOTS[g[0]][0]===q),S_=gs.map(g=>[g,situacao(a,g,d)]).sort((x,y)=>LOTS[x[0][0]].localeCompare(LOTS[y[0][0]]));
+    return `<h3>Quadra ${q} · ${S_.filter(x=>x[1][1]==='feito').length} de ${gs.length} duplas concluídas</h3><div class="gradec">${S_.map(([g,[v,c,n]])=>`<button class="${c}" data-g="${g.join(',')}"><b>${g.map(i=>LOTS[i].slice(1)).join(' e ')}</b><span>${pctDe(v)}%</span><small>${n}</small></button>`).join('')}</div>`}).join('')}</div>`;
+  $('#mpd').onchange=e=>{if(isD(e.target.value)){MAPA.data=e.target.value;mapaCasas()}};
+  $('#mps').onchange=e=>{MAPA.serv=e.target.value;mapaCasas()};
+  $('#mph').onclick=()=>{MAPA.data=iso(HOJE);mapaCasas()};
+  $('#mpl').onclick=()=>medirLote(a,grupos);
+  $('#corpo').onclick=e=>{const b=e.target.closest('[data-g]');if(b)medirDupla(a,b.dataset.g.split(',').map(Number))};
 }
 function pacotes(){const d=dn(med.data);return comCron().map(a=>({a,ix:LOTS.map((l,i)=>i).filter(i=>{if(a.bs[i]==null||(a.done[i]!=null&&a.done[i]<=d))return false;const k=a.id+'|'+LOTS[i];if(k in med.itens)return medAba==='atuais';return medAba==='atuais'?a.bs[i]<=d:a.bs[i]>d&&a.bs[i]<=d+42})})).filter(x=>x.ix.length&&x.a.name.toLowerCase().includes(busca.toLowerCase()))}
 function editarMed(){
