@@ -820,22 +820,19 @@ function indicesR(){
 let med=null, medAba='atuais', busca='';
 V.medicoes=()=>med?editarMed():listaMed();
 let medTela='mapa', medSel=null, medBusca='';
-const abasMed=()=>`<div class="abas"><button data-mt="mapa" aria-pressed="${medTela==='mapa'}">Mapa das casas</button><button data-mt="medicao" aria-pressed="${medTela==='medicao'}">Medição</button><button data-mt="relatorios" aria-pressed="${medTela==='relatorios'}">Relatórios</button></div>`;
+const abasMed=()=>`<div class="abas"><button data-mt="mapa" aria-pressed="${medTela==='mapa'}">Medição</button><button data-mt="relatorios" aria-pressed="${medTela==='relatorios'}">Relatórios</button></div>`;
 function listaMed(){
   const l=[...S.medicoes].sort((a,b)=>b.data.localeCompare(a.data)),m=l.find(x=>x.id===medSel);
   view(`<div class="medl"><aside class="hist"><b>Histórico de medições</b><input id="mh" placeholder="Buscar" value="${esc(medBusca)}"><div id="hl"></div></aside>
   <div style="flex:1;min-width:0">${abasMed()}<div class="bar"><span>Projeto: <b>Residencial Levitti Promissão</b></span></div><div id="corpo"></div></div></div>`);
   const hl=()=>$('#hl').innerHTML=l.filter(x=>br(dn(x.data)).includes(medBusca)).map(x=>`<button data-h="${esc(x.id)}" class="${x.id===medSel?'on':''}"><i></i>${br(dn(x.data))}</button>`).join('')||'<p class="mute">Nenhuma medição ainda.</p>';
   hl();$('#mh').oninput=e=>{medBusca=e.target.value;hl()};
-  $('#hl').onclick=e=>{const b=e.target.closest('[data-h]');if(b){medSel=b.dataset.h;medTela='medicao';listaMed()}};
+  $('#hl').onclick=e=>{const b=e.target.closest('[data-h]');if(b){medSel=b.dataset.h;medTela='mapa';MAPA.data=l.find(x=>x.id===medSel).data;listaMed()}};
   $$('[data-mt]').forEach(b=>b.onclick=()=>{medTela=b.dataset.mt;listaMed()});
-  $('#corpo').onclick=null;if(medTela==='mapa')return mapaCasas();
+  $('#corpo').onclick=null;if(medTela==='mapa')return mapaCasas(m);
   if(medTela==='relatorios'){
     $('#corpo').innerHTML=`<div class="card"><h2>Medição por período</h2><div class="bar"><label>De <input type="date" id="mde" value="${PER.de}"></label><label>até <input type="date" id="mate" value="${PER.ate}"></label></div><div id="per"></div></div>`;
     $('#mde').onchange=$('#mate').onchange=()=>{PER.de=$('#mde').value||PER.de;PER.ate=$('#mate').value||PER.ate;periodo()};periodo();return}
-  $('#corpo').innerHTML=(m?`<div class="card"><h2>Medição de ${br(dn(m.data))}</h2><p>${Object.keys(m.itens).length} item(ns) medidos · avanço na data: <b>${pc(acum(pontos('real'),dn(m.data))/totalPac())}</b></p><div class="bar"><button data-a="abrir">Abrir</button><button data-a="rel">Relatório</button><button data-a="del">Excluir</button></div></div>`:'')+`<div class="vazio"><button class="pri" id="nova">+ Criar medição</button></div><p class="mute" style="text-align:center">As medições ficam só neste navegador e não alteram o aplicativo de produção.</p>`;
-  $('#nova').onclick=()=>{med={id:String(Date.now()),data:iso(HOJE),itens:{},notas:{},fotos:{}};medAba='atuais';editarMed()};
-  $('#corpo').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='abrir'){med=JSON.parse(JSON.stringify(m));editarMed()}else if(b.dataset.a==='rel')relatorioMed(m);else if(confirm('Excluir esta medição?')){S.medicoes=S.medicoes.filter(x=>x!==m);gravar('medicoes');indexarMed();medSel=null;listaMed()}};
 }
 const PER={de:iso(HOJE-29),ate:iso(HOJE)};
 function periodo(){
@@ -893,13 +890,24 @@ function medirLote(a,grupos){
   dl.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>dl.querySelectorAll('.lote>div:not([hidden])').forEach(r=>{const x=L[+r.dataset.n],p=+b.dataset.av;
     if(x.ab.every(i=>pctDe(feito(a,i,d))<p))r.querySelector(`input[value="${p}"]`).checked=true}));
 }
-function mapaCasas(){
+/* medição escolhida no histórico (abrir, relatório, excluir) e o registro com fotos e motivo de atraso */
+function cartaoMed(m){return m?`<div class="card"><h2>Medição de ${br(dn(m.data))}</h2><p>${Object.keys(m.itens).length} item(ns) medidos · avanço na data: <b>${pc(acum(pontos('real'),dn(m.data))/totalPac())}</b></p><div class="bar"><button data-a="abrir">Abrir</button><button data-a="rel">Relatório</button><button data-a="del">Excluir</button></div></div>`:''}
+function acaoMed(acao,m){
+  if(acao==='abrir'){med=JSON.parse(JSON.stringify(m));editarMed()}
+  else if(acao==='rel')relatorioMed(m);
+  else if(confirm('Excluir esta medição?')){S.medicoes=S.medicoes.filter(x=>x!==m);gravar('medicoes');indexarMed();medSel=null;listaMed()}
+}
+function fotosEAtrasos(){
+  const m=[...S.medicoes].reverse().find(x=>x.data===MAPA.data);
+  med=m?JSON.parse(JSON.stringify(m)):{id:String(Date.now()),data:MAPA.data,itens:{},notas:{},fotos:{}};medAba='atuais';editarMed();
+}
+function mapaCasas(m){
   if(!AI[MAPA.serv]){const hoje=a=>LOTS.reduce((s,l,i)=>s+(feito(a,i)<1&&a.bs?.[i]<=HOJE&&a.be[i]>=HOJE?1:0),0);MAPA.serv=[...ACTS].sort((x,y)=>hoje(y)-hoje(x))[0].id} /* começa no serviço com mais casas em andamento hoje */
   const a=AI[MAPA.serv],d=dn(MAPA.data),grupos=duplas(LOTS.map((l,i)=>i));
   const noDia=LOTS.reduce((s,l,i)=>s+feito(a,i,d)-feito(a,i,d-1),0),total=LOTS.reduce((s,l,i)=>s+feito(a,i,d),0);
   const um=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:2});
   const quadras=[...new Set(grupos.map(g=>LOTS[g[0]][0]))].sort();
-  $('#corpo').innerHTML=`<div class="card mapa"><div class="bar"><label>Data da produção <input type="date" id="mpd" value="${MAPA.data}"></label><select id="mps" aria-label="Serviço">${ACTS.map(x=>`<option value="${x.id}" ${x.id===a.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="pri" id="mpl">Medir em lote</button><button id="mph">Hoje</button></div>
+  $('#corpo').innerHTML=cartaoMed(m)+`<div class="card mapa"><div class="bar"><label>Data da produção <input type="date" id="mpd" value="${MAPA.data}"></label><select id="mps" aria-label="Serviço">${ACTS.map(x=>`<option value="${x.id}" ${x.id===a.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="pri" id="mpl">Medir em lote</button><button id="mph">Hoje</button><button id="mpf">Fotos e atrasos</button></div>
   <p><b>Em ${br(d)}: ${um(noDia)} casas equivalentes</b> · acumulado do serviço ${um(total)} de ${LOTS.length} (${pc(total/LOTS.length)})</p>
   <p class="mute">Toque numa dupla para medir as duas casas juntas. "Liberado" aparece quando há vínculo no cronograma e o serviço anterior está concluído.</p>
   <p class="leg"><span class="feito">Concluído</span><span class="andando">Em andamento</span><span class="atraso">Atrasado</span><span class="nao">Não iniciado</span><span class="livre">Liberado</span></p>
@@ -908,8 +916,8 @@ function mapaCasas(){
   $('#mpd').onchange=e=>{if(isD(e.target.value)){MAPA.data=e.target.value;mapaCasas()}};
   $('#mps').onchange=e=>{MAPA.serv=e.target.value;mapaCasas()};
   $('#mph').onclick=()=>{MAPA.data=iso(HOJE);mapaCasas()};
-  $('#mpl').onclick=()=>medirLote(a,grupos);
-  $('#corpo').onclick=e=>{const b=e.target.closest('[data-g]');if(b)medirDupla(a,b.dataset.g.split(',').map(Number))};
+  $('#mpl').onclick=()=>medirLote(a,grupos);$('#mpf').onclick=fotosEAtrasos;
+  $('#corpo').onclick=e=>{const x=e.target.closest('[data-a]');if(x)return acaoMed(x.dataset.a,m);const b=e.target.closest('[data-g]');if(b)medirDupla(a,b.dataset.g.split(',').map(Number))};
 }
 function pacotes(){const d=dn(med.data);return comCron().map(a=>({a,ix:LOTS.map((l,i)=>i).filter(i=>{if(a.bs[i]==null||(a.done[i]!=null&&a.done[i]<=d))return false;const k=a.id+'|'+LOTS[i];if(k in med.itens)return medAba==='atuais';return medAba==='atuais'?a.bs[i]<=d:a.bs[i]>d&&a.bs[i]<=d+42})})).filter(x=>x.ix.length&&x.a.name.toLowerCase().includes(busca.toLowerCase()))}
 function editarMed(){
