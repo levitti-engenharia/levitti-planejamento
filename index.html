@@ -258,6 +258,10 @@ button.fab{border-radius:50%}
 .ajl{display:flex;align-items:center;gap:10px;min-width:0;height:38px;flex:none;overflow:hidden} /* altura fixa: o botão aparecer não pode empurrar o gráfico no meio do clique */.ajl #aj{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crono .ajl #enq{flex:none;margin:3px 0 3px 12px;padding:4px 12px;font-size:12.5px;font-weight:600;border:1px solid var(--pri);border-radius:16px;background:var(--pri);color:#fff}
 .crono .ajl #enq:hover{background:var(--navy)}
+.ajl .zm{flex:none;display:flex;align-items:center;gap:4px;margin-right:8px}
+.ajl .zm button{width:30px;height:30px;font-size:18px;line-height:1;border:1px solid var(--pri);border-radius:50%;background:#fff;color:var(--pri)}
+.ajl .zm button:disabled{opacity:.35}
+.ajl .zm b{min-width:44px;text-align:center;font-size:12.5px}
 /* painel Funcionalidades */
 #side{width:min(344px,100vw);padding:0;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;box-shadow:-12px 0 32px #0b144033}
 #side .ftopo{display:flex;align-items:center;gap:12px;padding:14px 16px;background:linear-gradient(110deg,var(--navy),#0b6c93 65%,var(--teal));color:#fff}
@@ -501,8 +505,8 @@ V.cronograma=()=>{
    <div class="cfiltros noprint" ${F.filtros?'':'hidden'}>
    <select id="fs"><option value="">Todos os serviços</option>${comCron().map(a=>`<option value="${a.id}" ${F.serv===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
    </div>
-   <div class="ajl noprint"><button id="enq" hidden></button><div class="mute" id="aj"></div></div><div class="scroll" id="lob"></div></div>`);
-  $('#fs').onchange=e=>{F.serv=e.target.value;V.cronograma()};$('#enq').onclick=enquadrar;$('#fz').onchange=e=>{ANTES=null;F.dia=+e.target.value;V.cronograma()};
+   <div class="ajl noprint"><button id="enq" hidden></button><div class="mute" id="aj"></div><span class="zm"><button id="zm" aria-label="Diminuir zoom" title="Diminuir zoom">&minus;</button><b id="zv"></b><button id="zp" aria-label="Aumentar zoom" title="Aumentar zoom">+</button></span></div><div class="scroll" id="lob" style="zoom:${ZOOM}"></div></div>`);
+  $('#fs').onchange=e=>{F.serv=e.target.value;V.cronograma()};$('#enq').onclick=enquadrar;$('#zm').onclick=()=>zoom(-1);$('#zp').onclick=()=>zoom(1);mostraZoom();$('#fz').onchange=e=>{ANTES=null;F.dia=+e.target.value;V.cronograma()};
   $('#ff').onclick=()=>{F.filtros=!F.filtros;V.cronograma()};$('#vl').onclick=()=>{F.links=!F.links;V.cronograma()};
   $('#un').onclick=()=>{S.plano=desfazer.pop();salvarPlano()};$('#fn').onclick=funcoes;
   ligarVisao();desenhar();$('#hj').onclick=()=>irHoje();irHoje();
@@ -543,7 +547,7 @@ function desenhar(){
   const v=(d,cor,tip)=>`<rect x="${X(d)}" y="${T}" width="14" opacity=".85" height="${H-T}" fill="${cor}" data-tip="${tip}"/>`;
   c.innerHTML=`<svg width="${W}" height="${H}">${fundo}${hl}${bl}<g pointer-events="none">${lk}</g><rect x="${X(HOJE)}" y="${T}" width="${Math.max(4,dia)}" height="${H-T}" fill="#3b82f6" opacity=".3" pointer-events="none"/>${v(fimLB+1,'#c00000','Fim da linha de base')}${ult!=null?v(ult+1,'#0a8a2f','Última medição: '+br(ult)):''}<g class="todas" pointer-events="none"></g><g class="guia" pointer-events="none"></g><g class="fm" pointer-events="none">${rotulo(X(HOJE)+Math.max(4,dia)/2-LM/2,'Hoje',T).replace('fill:#fff','fill:#0b3d91')}${rotulo(X(fimLB+1),'Fim da linha de base',T)}${ult!=null?rotulo(X(ult+1),'Última medição',T):''}<g class="todasn"></g><g class="guiaf"></g></g><g class="ft">${topo}</g><g class="fe"><rect width="${L}" height="${H}" fill="#fff"/><line x1="${L}" x2="${L}" y1="0" y2="${H}" stroke="#bbb"/>${casas}</g><g class="fc"><rect width="${L}" height="${T}" fill="#f1f3f6"/><text x="8" y="13">Mês</text><text x="8" y="29">Semana</text>${dia>=16?'<text x="8" y="44">Dia</text>':''}</g></svg>`;
   const [ft,fe,fc]=['.ft','.fe','.fc'].map(s=>c.querySelector(s));
-  c.onscroll=()=>{ft.setAttribute('transform',`translate(0,${c.scrollTop})`);fe.setAttribute('transform',`translate(${c.scrollLeft},0)`);fc.setAttribute('transform',`translate(${c.scrollLeft},${c.scrollTop})`);c.querySelector('.fm').setAttribute('transform',`translate(0,${c.scrollTop})`);fixar()};c.onscroll();
+  c.onscroll=()=>{ft.setAttribute('transform',`translate(0,${c.scrollTop})`);fe.setAttribute('transform',`translate(${c.scrollLeft},0)`);fc.setAttribute('transform',`translate(${c.scrollLeft},${c.scrollTop})`);c.querySelector('.fm').setAttribute('transform',`translate(0,${c.scrollTop})`)};c.onscroll();
   $('#aj').textContent=ligando?'Clique no bloco que só pode começar depois do escolhido (Esc cancela).':'Passe o mouse para detalhes. Clique seleciona (Ctrl para vários). Arraste para reprogramar. Botão direito ou duplo clique abre as ações.';
   let toque=false;c.onpointerdown=e=>{toque=e.pointerType==='touch';arrastar(e)};
   GUIA={X,T,H,ajuda:$('#aj').textContent};guias(atual());todas();
@@ -555,31 +559,32 @@ function desenhar(){
 }
 const marcar=()=>{$$('#lob .blk').forEach(g=>g.classList.toggle('sel',ksDe(g).some(k=>selec.has(k))));if(selec.size){FIXA=[...selec];localStorage.setItem('lv_linha',JSON.stringify(FIXA))}guias(selec.size?FIXA:atual())};
 /* linhas verticais da atividade: começo da 1ª casa e fim do último lote, na obra toda; d = dias arrastados */
-const LM=14; /* largura das faixas */
+const LM=18; /* largura das faixas */
 const rotulo=(x,txt,y)=>`<text transform="rotate(90 ${x+LM/2} ${y+6})" x="${x+LM/2}" y="${y+10}" style="fill:#fff;font-size:11.5px;font-weight:700">${esc(txt)}</text>`;
-/* a faixa fica na data dela; se a data está fora da tela, encosta na borda (mais clara e avisando), para nunca sumir */
-function fixar(){
-  const c=$('#lob'),gl=$('#lob .guia'),gf=$('#lob .guiaf');if(!gl||!GUIA?.faixas)return;
-  const de=c.scrollLeft+114,ate=c.scrollLeft+c.clientWidth-LM;let r='',s='';
-  GUIA.faixas.forEach((f,i)=>{const x=Math.min(Math.max(f.x,de+i*(f.x<de?LM+2:0)),ate-(f.x>ate&&!i?LM+2:0)),fora=f.x<de?' (antes desta tela)':f.x>ate?' (depois desta tela)':'';
-    r+=`<rect x="${x}" y="${GUIA.T}" width="${LM}" height="${GUIA.H-GUIA.T}" fill="${f.cor}" opacity="${fora?.6:.85}"/>`;s+=rotulo(x,f.t+fora,GUIA.T)});
-  gl.innerHTML=r;gf.innerHTML=s;
-}
-/* início e conclusão de todas as atividades da tela, em linha fina na cor de cada uma; a clicada continua em faixa grossa */
+/* início e conclusão de todas as atividades da tela, todas no mesmo formato de faixa, paradas na data */
 function todas(){
   const gl=$('#lob .todas'),gn=$('#lob .todasn');if(!gl||!GUIA)return;const {X,T,H}=GUIA,m=[];
   for(const a of new Set($$('#lob .blk').flatMap(g=>ksDe(g).map(k=>partes(k)[0])))){if(!a?.bs)continue;
     const s=a.bs.filter(v=>v!=null),e=a.be.filter(v=>v!=null);if(!s.length)continue;
-    m.push({x:X(Math.min(...s))+1,cor:a.cor,t:'Início · '+a.name},{x:X(Math.max(...e)+1)-3,cor:a.cor,t:'Conclusão · '+a.name})}
+    const ini=Math.min(...s),fim=Math.max(...e);
+    m.push({x:X(ini)-LM,cor:'#0f8f86',t:'Início '+br(ini)+' · '+a.name},{x:X(fim+1)-1,cor:'#8e2440',t:'Conclusão '+br(fim)+' · '+a.name})}
   /* nomes em datas vizinhas descem um abaixo do outro para não se sobrepor */
   const postos=[];let l='',n='';
-  for(const f of m.sort((p,q)=>p.x-q.x)){const alt=f.t.length*5.6+8;let y=T+4;
-    for(const p of postos.filter(p=>f.x-p.x<12).sort((p,q)=>p.y-q.y))if(y<p.y+p.alt&&y+alt>p.y)y=p.y+p.alt;
+  for(const f of m.sort((p,q)=>p.x-q.x)){const alt=f.t.length*6.6+14;let y=T;
+    for(const p of postos.filter(p=>f.x-p.x<LM).sort((p,q)=>p.y-q.y))if(y<p.y+p.alt&&y+alt>p.y)y=p.y+p.alt;
     postos.push({x:f.x,y,alt});
-    l+=`<rect x="${f.x}" y="${T}" width="2" height="${H-T}" fill="${f.cor}" opacity=".8"/>`;
-    n+=`<text transform="rotate(90 ${f.x+3} ${y})" x="${f.x+3}" y="${y}" style="fill:${f.cor};stroke:#fff;stroke-width:3px;paint-order:stroke;font-size:10px;font-weight:700">${esc(f.t)}</text>`}
+    l+=`<rect x="${f.x}" y="${T}" width="${LM}" height="${H-T}" fill="${f.cor}" opacity=".85"/>`;
+    n+=rotulo(f.x,f.t,y)}
   gl.innerHTML=l;gn.innerHTML=n;
 }
+/* zoom do cronograma: aumenta tudo (casas, barras, nomes e linhas) */
+const ZOOMS=[.75,1,1.25,1.5,1.75,2];
+let ZOOM=+localStorage.getItem('lv_zoom')||1;if(!ZOOMS.includes(ZOOM))ZOOM=1;
+function zoom(p){
+  ZOOM=ZOOMS[Math.max(0,Math.min(ZOOMS.length-1,ZOOMS.indexOf(ZOOM)+p))];localStorage.setItem('lv_zoom',ZOOM);
+  const c=$('#lob');c.style.zoom=ZOOM;mostraZoom();c.onscroll();
+}
+function mostraZoom(){$('#lob').style.minHeight=ZOOM>1?340/ZOOM+'px':'';$('#zv').textContent=Math.round(ZOOM*100)+'%';$('#zm').disabled=ZOOM===ZOOMS[0];$('#zp').disabled=ZOOM===ZOOMS.at(-1)}
 let GUIA=null,FIXA=[];
 try{const g=JSON.parse(localStorage.getItem('lv_linha'));if(Array.isArray(g))FIXA=g}catch(e){}
 /* as linhas ficam sempre ligadas: filtro > última atividade clicada > a que está em mais casas hoje */
@@ -595,14 +600,12 @@ function guias(ks,d=0){
   const aj=$('#aj'),bt=$('#enq');bt.hidden=!(ANTES||ks.length||F.serv);bt.textContent=ANTES?'Voltar à visão anterior':'Ver as duas linhas na tela';if(!ks.length&&F.serv)ks=[F.serv+'|'+LOTS[0]];
   const servs=[...new Set(ks.map(k=>partes(k)[0]).filter(a=>a?.bs))];
   const C=servs.flatMap(a=>LOTS.map((l,i)=>{const m=d&&selec.has(a.id+'|'+l)?d:0;return a.bs[i]==null?null:{l,s:a.bs[i]+m,e:a.be[i]+m}}).filter(Boolean));
-  if(!C.length){GUIA.faixas=null;gl.innerHTML=gf.innerHTML='';aj.textContent=GUIA.ajuda;return}
+  if(!C.length){aj.textContent=GUIA.ajuda;return}
   const p=C.reduce((x,y)=>y.s<x.s?y:x),u=C.reduce((x,y)=>y.e>x.e?y:x),ini=p.s,fim=u.e,{X,T,H}=GUIA,x1=X(ini),x2=X(fim+1)-1,n=fim-ini+1;
   GUIA.vao=[ini,fim];
   if(!ligando)aj.textContent=`${servs.map(a=>a.name).join(' + ')}: 1ª casa (${p.l}) começa ${br(ini)} · último lote (${u.l}) termina ${br(fim)} · ${n} ${n>1?'dias':'dia'}`;
   /* faixa colorida de alto a baixo, como um marco; o nome vai escrito no topo e acompanha a rolagem */
   const nome=servs.map(a=>a.name).join(' + ');
-  GUIA.faixas=[{x:x1-LM,cor:'#0f8f86',t:'Início '+br(ini)+' · '+nome},{x:x2,cor:'#8e2440',t:'Conclusão '+br(fim)+' · '+nome}];
-  fixar();
 }
 /* encolhe o zoom até a atividade inteira caber; clicando de novo volta como estava */
 let ANTES=null;
@@ -625,7 +628,7 @@ function arrastar(e){
   if(e.ctrlKey||e.metaKey){const tira=K.every(k=>selec.has(k));K.forEach(k=>tira?selec.delete(k):selec.add(k));marcar();return}
   if(!K.every(k=>selec.has(k))){selec=new Set(K);marcar()}
   const x=e.clientX,gs=$$('#lob .blk').filter(b=>ksDe(b).some(k=>selec.has(k)));let d=0;$('#tip').hidden=true;
-  const mv=ev=>{d=Math.round((ev.clientX-x)/F.dia);gs.forEach(b=>b.setAttribute('transform',`translate(${d*F.dia},0)`));guias([...selec],d)};
+  const mv=ev=>{d=Math.round((ev.clientX-x)/ZOOM/F.dia);gs.forEach(b=>b.setAttribute('transform',`translate(${d*F.dia},0)`));guias([...selec],d)};
   const fim=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',cancela)};
   const up=()=>{fim();if(d)mover([...selec],d)},cancela=()=>{fim();gs.forEach(b=>b.removeAttribute('transform'))};addEventListener('pointercancel',cancela);
   addEventListener('pointermove',mv);addEventListener('pointerup',up);
