@@ -163,6 +163,27 @@ tr:first-child th{position:sticky;top:0}
 .ctop{flex-wrap:wrap;overflow:visible}
 .ctop .bar{flex-wrap:wrap}
 #ml .corpo>label{display:block;margin-top:8px}
+/* letras e abas maiores */
+body{font-size:16px}
+svg{font-size:13px}
+.leg span,#tip,.tag{font-size:13.5px}
+th{font-size:12.5px}
+nav{width:240px}
+nav .sec{font-size:12.5px}
+nav button{font-size:16px;padding:11px 10px}
+nav button.filho{font-size:14.5px;padding:8px 8px 8px 40px}
+nav button svg{width:22px;height:22px}
+nav a{font-size:14px}
+.abas button{font-size:15px;padding:12px 20px}
+button.pri{font-size:14px;padding:9px 16px}
+button.ic{width:40px;height:40px}
+@media(min-width:761px){
+body.min nav{width:108px;padding:8px 4px}
+body.min nav button[aria-label],body.min nav button{flex-direction:column;justify-content:center;gap:4px;padding:10px 2px;text-align:center}
+body.min nav .rot{display:block;font-size:12px;line-height:1.2}
+body.min nav .filho{display:none}
+body.min nav .marca .rot,body.min nav .marca span{display:none}
+}
 </style>
 </head>
 <body>
@@ -356,7 +377,7 @@ function outraVisao(){
     $('#ov').innerHTML=`<div class="scroll" style="max-height:65vh"><table><tr><th>Casa</th>${acts.map(a=>`<th>${esc(a.name)}<div class="mute">${idx.filter(i=>feito(a,i)===1).length} de ${idx.length}</div></th>`).join('')}</tr>${idx.map(i=>`<tr><th>${LOTS[i]}</th>${acts.map(a=>{const p=feito(a,i),b=a.be[i];return p===1?`<td style="background:#d8f0dd">✓ ${a.done[i]!=null?curto(a.done[i]):'medido'}</td>`:b==null?'<td>–</td>':`<td style="background:${b<HOJE?'#fbdcdc':'#eef1f5'}">${b<HOJE?'! ':''}${curto(b)}${p?' · '+pc(p):''}</td>`}).join('')}</tr>`).join('')}</table></div><div class="mute">Verde = concluído (data). Vermelho = atrasado (data do prazo). Cinza = a vencer.</div>`;
   }else{
     const todas=[HOJE];for(const a of acts)LOTS.forEach((l,i)=>{if(a.be[i]!=null)todas.push(a.be[i]);if(a.done[i]!=null)todas.push(a.done[i])});
-    const series=[];acts.forEach((a,n)=>{const P=a.be.filter(x=>x!=null).map(x=>[x,1]).sort((x,y)=>x[0]-y[0]),R=a.done.filter(x=>x!=null).map(x=>[x,1]).sort((x,y)=>x[0]-y[0]);series.push([a.name+' (previsto)',PALETA[n],d=>acum(P,d)/LOTS.length,undefined,true],[a.name+' (realizado)',PALETA[n],d=>acum(R,d)/LOTS.length,HOJE])});
+    const series=[];acts.forEach((a,n)=>{const P=a.be.filter(x=>x!=null).map(x=>[x,1]).sort((x,y)=>x[0]-y[0]),R=LOTS.flatMap((l,i)=>{if(a.done[i]!=null)return [[a.done[i],1]];let ant=0;return (MED[a.id+'|'+l]||[]).map(([d,p])=>{const v=p-ant;ant=p;return [d,v]})}).sort((x,y)=>x[0]-y[0]);series.push([a.name+' (previsto)',PALETA[n],d=>acum(P,d)/LOTS.length,undefined,true],[a.name+' (realizado)',PALETA[n],d=>acum(R,d)/LOTS.length,HOJE])});
     $('#ov').innerHTML=linhas(series,Math.min(...todas)-5,Math.max(...todas)+5,v=>Math.round(v*LOTS.length)+' casas')+'<div class="mute">Casas concluídas ao longo do tempo (100% = 128). Tracejado = previsto, cheio = realizado.</div>';
   }
 }
@@ -380,7 +401,7 @@ V.cronograma=()=>{
 let XH=0;
 const irHoje=()=>{const c=$('#lob');c.scrollLeft=Math.max(0,XH-c.clientWidth*.55);c.onscroll?.()};
 function desenhar(){
-  const c=$('#lob'),dia=F.dia,L=76,T=dia>=16?48:34,sub=16,servs=comCron().filter(a=>!F.serv||a.id===F.serv);
+  const c=$('#lob'),dia=F.dia,L=94,T=dia>=16?48:34,sub=22,servs=comCron().filter(a=>!F.serv||a.id===F.serv);
   const idx=LOTS.map((l,i)=>i).filter(i=>!F.quad||LOTS[i][0]===F.quad);
   const x0=Math.min(HOJE,...servs.flatMap(a=>idx.map(i=>a.bs[i]).filter(x=>x!=null)))-3,fimLB=fimDe('lbe'),x1=Math.max(fimLB,fimDe('be'),HOJE)+14;
   const W=L+(x1-x0+1)*dia,X=d=>L+(d-x0)*dia;XH=X(HOJE);
@@ -390,17 +411,17 @@ function desenhar(){
     const faixa=itens.map(a=>{let n=fim.findIndex(f=>f<a.bs[i]);if(n<0)n=fim.length;fim[n]=a.be[i];return n});
     const h=Math.max(1,fim.length)*sub+6;
     const prox=k=>{for(let j=k+1;j<itens.length;j++)if(faixa[j]===faixa[k])return X(itens[j].bs[i]);return W};
-    itens.forEach((a,k)=>{const id=a.id+'|'+LOTS[i],p=feito(a,i),atr=a.be[i]<HOJE&&p<1,x=X(a.bs[i]),w=(a.be[i]-a.bs[i]+1)*dia-1,by=y+3+faixa[k]*sub,nome=(p===1?'✓ ':p?Math.round(p*100)+'% ':'')+a.name,livre=prox(k)-x-w-6,fora=nome.length*5.6+4>w&&livre>w&&livre>36,cabe=fora?0:Math.floor((w-4)/5.6),lado=fora?Math.floor(livre/5.6):0;
-      pos[id]=[x,x+w,by+7];
-      if(F.base&&a.lbs[i]!=null)bl+=`<rect x="${X(a.lbs[i])}" y="${by+11}" width="${(a.lbe[i]-a.lbs[i]+1)*dia-1}" height="4" fill="var(--base)"/>`;
-      bl+=`<g class="blk ${selec.has(id)?'sel':''}" data-k="${id}"><rect x="${x}" y="${by}" width="${w}" height="${sub-2}" rx="2" fill="${a.cor}" fill-opacity="${p===1?.32:1}" ${atr?'stroke="#e00000" stroke-width="2"':''}/>${p>0&&p<1?`<rect x="${x}" y="${by}" width="${w*p}" height="${sub-2}" fill="#fff" opacity=".45"/>`:''}${cabe>1?`<text x="${x+3}" y="${by+10.5}" style="fill:${p===1?'#222':'#fff'};font-size:10px;font-weight:600">${esc(nome.slice(0,cabe))}</text>`:''}${lado?`<text x="${x+w+4}" y="${by+10.5}" style="fill:#222;font-size:10px;font-weight:600">${esc(nome.slice(0,lado))}</text>`:''}</g>`});
-    casas+=`<text x="8" y="${y+h/2+4}" style="fill:#222;font-size:12px">Casa ${LOTS[i]}</text><line x1="0" x2="${L}" y1="${y+h}" y2="${y+h}" stroke="#ddd"/>`;
+    itens.forEach((a,k)=>{const id=a.id+'|'+LOTS[i],p=feito(a,i),atr=a.be[i]<HOJE&&p<1,x=X(a.bs[i]),w=(a.be[i]-a.bs[i]+1)*dia-1,by=y+3+faixa[k]*sub,nome=(p===1?'✓ ':p?Math.round(p*100)+'% ':'')+a.name,livre=prox(k)-x-w-6,fora=nome.length*7+4>w&&livre>w&&livre>36,cabe=fora?0:Math.floor((w-4)/7),lado=fora?Math.floor(livre/7):0;
+      pos[id]=[x,x+w,by+10];
+      if(F.base&&a.lbs[i]!=null)bl+=`<rect x="${X(a.lbs[i])}" y="${by+17}" width="${(a.lbe[i]-a.lbs[i]+1)*dia-1}" height="4" fill="var(--base)"/>`;
+      bl+=`<g class="blk ${selec.has(id)?'sel':''}" data-k="${id}"><rect x="${x}" y="${by}" width="${w}" height="${sub-2}" rx="2" fill="${a.cor}" fill-opacity="${p===1?.32:1}" ${atr?'stroke="#e00000" stroke-width="2"':''}/>${p>0&&p<1?`<rect x="${x}" y="${by}" width="${w*p}" height="${sub-2}" fill="#fff" opacity=".45"/>`:''}${cabe>1?`<text x="${x+3}" y="${by+14.5}" style="fill:${p===1?'#222':'#fff'};font-size:12.5px;font-weight:600">${esc(nome.slice(0,cabe))}</text>`:''}${lado?`<text x="${x+w+4}" y="${by+14.5}" style="fill:#222;font-size:12.5px;font-weight:600">${esc(nome.slice(0,lado))}</text>`:''}</g>`});
+    casas+=`<text x="8" y="${y+h/2+4}" style="fill:#222;font-size:14.5px">Casa ${LOTS[i]}</text><line x1="0" x2="${L}" y1="${y+h}" y2="${y+h}" stroke="#ddd"/>`;
     y+=h;hl+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#ddd"/>`});
   const H=Math.max(y,T+40);let fundo='',topo=`<rect width="${W}" height="${T}" fill="#f1f3f6"/>`;
   for(let d=x0;d<=x1;d++){const dt=new Date(d*DAY),s=dt.getUTCDay(),x=X(d);
     if(s===0||s===6)fundo+=`<rect x="${x}" y="${T}" width="${dia}" height="${H-T}" fill="#eceef1"/>`;
-    if(dia>=16)topo+=`<text x="${x+dia/2}" y="44" text-anchor="middle" style="font-size:10px">${'DSTQQSS'[s]}</text>`;
-    if(s===1){fundo+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H}" stroke="#d5d9df"/>`;if(dia*7>=28)topo+=`<text x="${x+3}" y="29" style="font-size:10px">${String(dt.getUTCDate()).padStart(2,'0')}</text>`}
+    if(dia>=16)topo+=`<text x="${x+dia/2}" y="44" text-anchor="middle" style="font-size:12.5px">${'DSTQQSS'[s]}</text>`;
+    if(s===1){fundo+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H}" stroke="#d5d9df"/>`;if(dia*7>=28)topo+=`<text x="${x+3}" y="29" style="font-size:12.5px">${String(dt.getUTCDate()).padStart(2,'0')}</text>`}
     if(dt.getUTCDate()===1||d===x0)topo+=`<line x1="${x}" x2="${x}" y1="0" y2="${T}" stroke="#bbb"/><text x="${x+4}" y="13" style="fill:#222;font-weight:600">${mesDe(d)}</text>`}
   let lk='';if(F.links)for(const [a,b] of S.vinculos){const p=pos[a],q=pos[b];if(p&&q)lk+=`<path d="M${p[1]},${p[2]} H${p[1]+6} V${q[2]} H${q[0]}" fill="none" stroke="#e00000" stroke-width="1.2"/><circle cx="${q[0]}" cy="${q[2]}" r="2.5" fill="#e00000"/>`}
   const ult=S.medicoes.map(m=>dn(m.data)).sort((a,b)=>b-a)[0];
@@ -496,9 +517,9 @@ function listaMed(){
 const PER={de:iso(HOJE-29),ate:iso(HOJE)};
 function periodo(){
   const de=dn(PER.de),ate=dn(PER.ate);let no=0,geral=0;
-  const rows=ACTS.map(a=>{const tot=a.be?a.be.filter(x=>x!=null).length:0,n=a.done.filter(x=>x!=null&&x>=de&&x<=ate).length,f=LOTS.reduce((s,l,i)=>s+feito(a,i,ate),0),prev=tot?a.be.filter(x=>x!=null&&x<=ate).length:0,fc=tot?LOTS.reduce((s,l,i)=>s+(a.be[i]!=null?feito(a,i,ate):0),0):0;no+=n;geral+=f;return {a,tot,n,f,prev,fc}});
+  const rows=ACTS.map(a=>{const tot=a.be?a.be.filter(x=>x!=null).length:0,n=LOTS.filter(l=>{const h=MED[a.id+'|'+l]||[],v=d=>h.reduce((r,[x,q])=>x<=d?q:r,0);return v(ate)>=1&&v(de-1)<1}).length,f=LOTS.reduce((s,l,i)=>s+feito(a,i,ate),0),prev=tot?a.be.filter(x=>x!=null&&x<=ate).length:0,fc=tot?LOTS.reduce((s,l,i)=>s+(a.be[i]!=null?feito(a,i,ate):0),0):0;no+=n;geral+=f;return {a,tot,n,f,prev,fc}});
   const um=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:1});
-  $('#per').innerHTML=`<p>No período: <b>${no}</b> serviços × casas concluídos · realizado geral até ${br(ate)}: <b>${pc(geral/(ACTS.length*LOTS.length))}</b></p><div class="scroll" style="max-height:420px"><table><tr><th>Serviço</th><th class="r">No período</th><th class="r">Casas feitas</th><th class="r">Previsto</th><th class="r">Realizado</th><th class="r">Diferença (casas)</th></tr>${rows.map(r=>`<tr><td>${esc(r.a.name)}</td><td class="r">${r.n||'–'}</td><td class="r">${um(r.f)} de ${LOTS.length}</td><td class="r">${r.tot?pc(r.prev/r.tot):'–'}</td><td class="r">${pc(r.tot?r.fc/r.tot:r.f/LOTS.length)}</td><td class="r ${r.tot&&r.fc<r.prev?'late':''}">${r.tot?(r.fc>r.prev?'+':'')+um(r.fc-r.prev):'–'}</td></tr>`).join('')}</table></div>`;
+  $('#per').innerHTML=`<p>No período: <b>${no}</b> serviços × casas concluídos pelas medições · realizado geral até ${br(ate)}: <b>${pc(geral/(ACTS.length*LOTS.length))}</b></p><div class="scroll" style="max-height:420px"><table><tr><th>Serviço</th><th class="r">Medidas no período</th><th class="r">Casas feitas</th><th class="r">Previsto</th><th class="r">Realizado</th><th class="r">Diferença (casas)</th></tr>${rows.map(r=>`<tr><td>${esc(r.a.name)}</td><td class="r">${r.n||'–'}</td><td class="r">${um(r.f)} de ${LOTS.length}</td><td class="r">${r.tot?pc(r.prev/r.tot):'–'}</td><td class="r">${pc(r.tot?r.fc/r.tot:r.f/LOTS.length)}</td><td class="r ${r.tot&&r.fc<r.prev?'late':''}">${r.tot?(r.fc>r.prev?'+':'')+um(r.fc-r.prev):'–'}</td></tr>`).join('')}</table></div>`;
 }
 function pacotes(){const d=dn(med.data);return comCron().map(a=>({a,ix:LOTS.map((l,i)=>i).filter(i=>{if(a.bs[i]==null||(a.done[i]!=null&&a.done[i]<=d))return false;const k=a.id+'|'+LOTS[i];if(k in med.itens)return medAba==='atuais';return medAba==='atuais'?a.bs[i]<=d:a.bs[i]>d&&a.bs[i]<=d+42})})).filter(x=>x.ix.length&&x.a.name.toLowerCase().includes(busca.toLowerCase()))}
 function editarMed(){
