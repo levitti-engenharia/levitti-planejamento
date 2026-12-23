@@ -5,364 +5,510 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planejamento · Levitti Promissão</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef3f6,#0a1424);--panel:light-dark(#fff,#101c30);--ink:light-dark(#11161d,#e6eef5);--mute:light-dark(#56657a,#94a5bd);--line:light-dark(#d5e0e8,#22344f);--late:light-dark(#c0392b,#ff7a6b)}
+:root{--bg:#f4f6f9;--panel:#fff;--ink:#1a2233;--mute:#667389;--line:#e1e6ee;--pri:#0b5f8a;--late:#c62828;--base:#f4724a;--prev:#1f2547;--real:#3b46d8}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,Segoe UI,sans-serif}
-main{max-width:1100px;margin:auto;padding:14px}
-h1{font-size:20px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}
-.mute{color:var(--mute);font-size:13px}
-section,.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
-section{margin-top:12px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
-.kpi b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,Segoe UI,sans-serif;display:flex;min-height:100vh}
+nav{width:190px;background:#0d2236;color:#fff;padding:12px 8px;flex:none;position:sticky;top:0;height:100vh;overflow:auto}
+nav b{display:block;padding:4px 10px 14px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#cfe0ee;padding:9px 10px;border-radius:6px;cursor:pointer;font:inherit}
+nav button[aria-current=page]{background:var(--pri);color:#fff}
+nav a{display:block;color:#9fc3dd;padding:12px 10px;font-size:12px}
+main{flex:1;min-width:0;padding:14px}
+header{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+h1{font-size:19px;margin:0}h2{font-size:15px;margin:0 0 8px}
+.mute{color:var(--mute);font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.big{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
-input:not([type=checkbox]):not([type=file]),select,button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
-button{cursor:pointer}button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
-.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
-.scroll{overflow-x:auto}
-svg{display:block;width:100%;min-width:640px;font-size:11px;fill:var(--mute)}
+input,select,button,textarea{font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 9px;max-width:100%}
+button{cursor:pointer}button.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+button[aria-pressed=true]{border-color:var(--pri);color:var(--pri);font-weight:600}
+.scroll{overflow:auto}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-.r{text-align:right;font-variant-numeric:tabular-nums}
-.late{color:var(--late);font-weight:600}
-#zoom[hidden],#ltodos[hidden]{display:none}
-.med thead th{position:sticky;top:0;background:var(--panel)}
-.alto{max-height:75vh;overflow:auto;margin-top:8px}
-.quadro th,.quadro td{text-align:center;border:2px solid var(--panel);white-space:nowrap}.quadro th:first-child{text-align:left}.quadro thead th{position:sticky;top:0;background:var(--panel);white-space:normal;vertical-align:bottom}
-.quadro .ok{background:#1f7a46;color:#fff}.quadro .atr{background:#b3362a;color:#fff;font-weight:600}.quadro .prev{background:light-dark(#dde5ec,#1d2d47)}
+.r{text-align:right;font-variant-numeric:tabular-nums}.late{color:var(--late);font-weight:600}
+svg{display:block;font-size:11px;fill:var(--mute)}
+.prog{height:9px;background:var(--line);border-radius:5px}.prog i{display:block;height:9px;border-radius:5px}
+.leg span{margin-right:12px;font-size:12px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+#tip{position:fixed;z-index:40;background:#141b33;color:#fff;padding:7px 10px;border-radius:6px;font-size:12px;pointer-events:none;white-space:pre-line;max-width:320px}
+#menu{position:fixed;z-index:41;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0003;min-width:220px;padding:4px}
+#menu button{display:block;width:100%;text-align:left;border:0}
+#menu button:hover{background:var(--bg)}
+[hidden]{display:none!important}
+#lob{height:68vh;background:#fff;border:1px solid var(--line);position:relative;user-select:none}
+#lob .blk{cursor:grab}#lob .sel rect{stroke:#000;stroke-width:2.5}
+#side{position:fixed;right:0;top:0;bottom:0;width:270px;background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 24px #0002;z-index:30;padding:14px;overflow:auto}
+#side button{display:block;width:100%;text-align:left;margin-bottom:6px}
+.kanban{display:grid;grid-template-columns:repeat(5,minmax(190px,1fr));gap:8px;overflow:auto}
+.col{background:#eef1f5;border-radius:8px;padding:8px;min-height:240px}.col.over{outline:2px dashed var(--pri)}
+.tk{background:#fff;border:1px solid var(--line);border-left:4px solid var(--pri);border-radius:6px;padding:8px;margin-top:8px;cursor:grab}
+.tk.v{border-left-color:var(--late)}
+.tag{display:inline-block;background:#e6eefb;border-radius:4px;padding:0 6px;font-size:11px;margin-right:4px}
+dialog{border:0;border-radius:10px;padding:16px;width:min(620px,94vw);max-height:90vh;box-shadow:0 12px 48px #0006}
+dialog label{display:block;margin-bottom:8px}dialog label>input:not([type=checkbox]),dialog label>select,dialog label>textarea{display:block;width:100%}
+.fotos img{height:74px;border-radius:6px;margin:4px 4px 0 0}
+@media(max-width:760px){body{display:block}nav{width:auto;height:auto;position:static;display:flex;overflow-x:auto;gap:4px;padding:6px}nav b,nav a{display:none}nav button{width:auto;white-space:nowrap}main{padding:8px}}
+@media print{nav,header,.noprint,#side{display:none!important}body{display:block;background:#fff}#lob{height:auto;overflow:visible}}
 </style>
 </head>
 <body>
+<nav id="nav"></nav>
 <main>
-<h1>Planejamento da obra · Residencial Levitti Promissão</h1>
-<div class="mute" id="status">Carregando os dados do aplicativo…</div>
-<div class="mute">Site de acompanhamento, só leitura. <a href="https://levitti-engenharia.github.io/levitti-promissao/" style="color:inherit">Abrir o aplicativo de produção</a></div>
-<div class="kpis" id="kpis"></div>
-
-<section>
-  <h2>Linha de balanço</h2>
-  <div class="bar" id="visoes"><button data-v="tempo">Linha de balanço</button><button data-v="quadro">Quadro por casa</button><button data-v="ritmo">Ritmo</button></div>
-  <div class="bar">
-    <select id="quad" aria-label="Quadra"><option value="">Todas as quadras</option><option value="A" selected>Quadra A</option><option value="B">Quadra B</option><option value="C">Quadra C</option><option value="D">Quadra D</option></select>
-    <select id="zoom" aria-label="Escala"><option value="44">Dias</option><option value="18" selected>Semanas</option><option value="6">Meses</option></select>
-    <label id="ltodos"><input type="checkbox" id="todos" checked> Todos os serviços</label>
-    <select id="add" aria-label="Adicionar serviço"></select>
-    <span id="chips"></span>
-  </div>
-  <div class="mute" id="ajuda"></div>
-  <div class="scroll alto" id="lob"></div>
-</section>
-
-<section>
-  <h2>Medição da obra</h2>
-  <div class="bar"><label>De <input type="date" id="mde"></label><label>até <input type="date" id="mate"></label></div>
-  <div class="mute">Calculada com o que já está lançado no aplicativo. "Previsto" e "Realizado" são acumulados até a data final. Para lançar um serviço, use a aba Produção do aplicativo.</div>
-  <div id="mbarras"></div>
-  <div class="scroll alto" id="mtab"></div>
-</section>
-
-<section>
-  <h2>Curva S física</h2>
-  <div class="mute">Serviços × casas que têm prazo no cronograma, todos com o mesmo peso. Tracejado = previsto. Cheio = realizado.</div>
-  <div class="scroll" id="curva"></div>
-</section>
-
-<section>
-  <h2>Restrições</h2>
-  <div class="mute">O que está travando ou pode travar um serviço. <b>Fica salvo só neste navegador</b>: a equipe não vê. "Salvar cópia" guarda num arquivo as restrições, a programação, os valores e o cronograma do banco.</div>
-  <form class="bar" id="rform" style="margin-top:8px">
-    <select name="serv" required aria-label="Serviço"></select>
-    <select name="tipo" aria-label="Tipo"><option>Material</option><option>Mão de obra</option><option>Projeto</option><option>Equipamento</option><option>Outro</option></select>
-    <input name="desc" required placeholder="O que falta?" aria-label="O que falta" style="flex:1;min-width:200px">
-    <input name="resp" placeholder="Responsável" aria-label="Responsável">
-    <label>Resolver até <input type="date" name="prazo" required></label>
-    <button>Adicionar</button>
-  </form>
-  <div class="bar"><label><input type="checkbox" id="rver"> Mostrar resolvidas</label><button type="button" id="rexp">Salvar cópia</button><label>Restaurar cópia <input type="file" id="rimp" accept=".json"></label></div>
-  <div class="mute" id="rresumo"></div>
-  <div class="scroll" id="rtab"></div>
-</section>
-
-<section>
-  <h2>Programação semanal e PPC</h2>
-  <div class="mute">Escolha a semana e o que a equipe se comprometeu a entregar. A tarefa fica "Cumprida" sozinha quando todas as casas são lançadas no aplicativo até o domingo. PPC = tarefas cumpridas ÷ programadas.</div>
-  <form class="bar" id="pform" style="margin-top:8px">
-    <label>Semana de <input type="date" name="semana" required></label>
-    <select name="serv" required aria-label="Serviço"></select>
-    <input name="casas" required placeholder="Casas: A01-A08, B03" aria-label="Casas">
-    <input name="resp" placeholder="Equipe ou responsável" aria-label="Responsável">
-    <button>Programar</button>
-  </form>
-  <div id="ppc"></div>
-  <div class="scroll" id="ptab"></div>
-</section>
-
-<section>
-  <h2>Físico-financeiro</h2>
-  <div class="mute">Informe o valor de cada serviço (total das 128 casas). O valor é dividido por igual entre as casas. Para comparar com o banco, cole o cronograma de liberação.</div>
-  <div class="bar" style="margin-top:8px"><button type="button" id="vmod">Baixar modelo de valores</button><label>Importar valores (.csv) <input type="file" id="vimp" accept=".csv"></label></div>
-  <details><summary>Digitar os valores por serviço</summary><div class="scroll alto" id="vtab"></div></details>
-  <details style="margin-top:8px"><summary>Cronograma do banco</summary><div class="mute">Uma linha por mês: mês/ano;percentual acumulado. Exemplo: 10/2026;55</div><textarea id="banco" rows="6" style="width:100%;font:inherit"></textarea></details>
-  <div id="fin"></div>
-</section>
-
-<section>
-  <h2>Resumo para o escritório</h2>
-  <div class="bar"><button type="button" id="rger">Gerar resumo</button><button type="button" id="rcop">Copiar</button></div>
-  <textarea id="resumo" rows="14" style="width:100%;font:inherit" readonly></textarea>
-</section>
-
-<section>
-  <h2>Próximas semanas</h2>
-  <div class="bar" id="hz"></div>
-  <div class="scroll" id="look"></div>
-</section>
+<header><h1 id="titulo">Planejamento</h1><div class="mute" id="status">Carregando os dados do aplicativo…</div></header>
+<div id="view"></div>
 </main>
+<div id="tip" hidden></div><div id="menu" hidden></div><aside id="side" hidden></aside><dialog id="dlg"></dialog>
 <script>
-const SITE='https://levitti-engenharia.github.io/levitti-promissao/';
-const $=s=>document.querySelector(s), DAY=864e5, COR=['#2a78d6','#e8710a','#1b9e5a','#8e5bd0','#d6336c'];
+const APP='https://levitti-engenharia.github.io/levitti-promissao/';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], DAY=864e5;
+const PALETA=['#c62828','#1b8a3a','#1565c0','#6d3b1f','#8e24aa','#b7860b','#0f3b57','#00838f','#ad1457','#5d6d1e','#4527a0','#d35400'];
 const dn=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/DAY;
-const br=n=>new Date(n*DAY).toLocaleDateString('pt-BR',{timeZone:'UTC'});
-const isD=v=>/^\d{4}-\d\d-\d\d$/.test(v);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=n=>new Date(n*DAY).toISOString().slice(0,10);
+const br=n=>new Date(n*DAY).toLocaleDateString('pt-BR',{timeZone:'UTC'}), curto=n=>br(n).slice(0,5);
+const mesDe=n=>new Date(n*DAY).toLocaleDateString('pt-BR',{month:'short',year:'2-digit',timeZone:'UTC'});
+const isD=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pc=x=>(x*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+const reais=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const segunda=n=>n-((new Date(n*DAY).getUTCDay()+6)%7);
 const now=new Date(), HOJE=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/DAY;
-let LOTS=[], ACTS=[], sel=[], horizonte=28, visao='tempo';
+const COLS=['A iniciar','Iniciado','Em revisão','Completo','Entregue'];
+let LOTS=[], ACTS=[], AI={};
 
-async function txt(u){const r=await fetch(SITE+u,{cache:'no-store'});if(!r.ok)throw Error(u+' '+r.status);return r.text()}
+/* ---------- armazenamento (só neste navegador) ---------- */
+const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+let S={restricoes:[],programacao:[],valores:{},banco:'',medicoes:[],plano:{},vinculos:[],versoes:[]};
+const CHAVE={restricoes:'lv_restricoes',programacao:'lv_programacao',valores:'lv_valores',banco:'lv_banco',medicoes:'lv_medicoes',plano:'lv_plano',vinculos:'lv_vinculos',versoes:'lv_versoes'};
+const TETO=1500000; /* o armazenamento é o mesmo do app de produção: não encher */
+function gravar(k){if(k==='medicoes'&&JSON.stringify(S.medicoes).length>TETO){alert('Limite de fotos deste navegador atingido. Remova fotos ou exclua medições antigas (baixe uma cópia antes).');return false}try{localStorage.setItem(CHAVE[k],JSON.stringify(S[k]));return true}catch(e){alert('O navegador ficou sem espaço ou bloqueou o salvamento. Baixe uma cópia em Relatórios.');return false}}
+const arr=x=>Array.isArray(x)?x:[], obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+const chaveOk=k=>{const [a,l]=String(k).split('|');return !!AI[a]&&LOTS.includes(l)};
+const txt=(x,n=500)=>String(x??'').slice(0,n);
+function limpar(c){
+  c=obj(c);
+  return {
+    restricoes:arr(c.restricoes).filter(r=>r&&AI[r.serv]&&isD(r.prazo)).map(r=>({id:txt(r.id),serv:String(r.serv),lote:LOTS.includes(r.lote)?r.lote:'',tipo:txt(r.tipo||'Outro'),desc:txt(r.desc),detalhe:txt(r.detalhe,3000),resp:txt(r.resp),prazo:r.prazo,ant:Number.isInteger(r.ant)&&r.ant>=0?r.ant:null,col:COLS.includes(r.col)?r.col:r.ok?'Entregue':'A iniciar',check:arr(r.check).map(x=>({t:txt(x.t),f:!!x.f})),coment:arr(r.coment).map(x=>({d:txt(x.d),t:txt(x.t,2000)})),hist:arr(r.hist).map(x=>({d:txt(x.d),t:txt(x.t)}))})),
+    programacao:arr(c.programacao).filter(x=>x&&isD(x.semana)&&AI[x.serv]).map(x=>({id:txt(x.id),semana:x.semana,serv:String(x.serv),casas:arr(x.casas).filter(l=>LOTS.includes(l)),resp:txt(x.resp),motivo:txt(x.motivo)})).filter(x=>x.casas.length),
+    valores:Object.fromEntries(Object.entries(obj(c.valores)).filter(([k,v])=>AI[k]&&Number.isFinite(v)&&v>0)),
+    banco:txt(c.banco,5000),
+    medicoes:arr(c.medicoes).filter(m=>m&&isD(m.data)).map(m=>({id:txt(m.id),data:m.data,itens:Object.fromEntries(Object.entries(obj(m.itens)).filter(([k,v])=>chaveOk(k)&&v>=0&&v<=100)),notas:Object.fromEntries(Object.entries(obj(m.notas)).filter(([k])=>AI[k]).map(([k,v])=>[k,txt(v,2000)])),fotos:Object.fromEntries(Object.entries(obj(m.fotos)).filter(([k])=>AI[k]).map(([k,v])=>[k,arr(v).filter(u=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u))]))})),
+    plano:Object.fromEntries(Object.entries(obj(c.plano)).filter(([k,v])=>chaveOk(k)&&Array.isArray(v)&&Number.isInteger(v[0])&&Number.isInteger(v[1])&&v[1]>=v[0])),
+    vinculos:arr(c.vinculos).filter(v=>Array.isArray(v)&&chaveOk(v[0])&&chaveOk(v[1])),
+    versoes:arr(c.versoes).filter(v=>v&&v.plano).map(v=>({nome:txt(v.nome,80),data:txt(v.data),plano:obj(v.plano)}))
+  };
+}
 
+/* ---------- dados do aplicativo ---------- */
+async function pegar(u){const r=await fetch(APP+u,{cache:'no-store'});if(!r.ok)throw Error(u+' '+r.status);return r.text()}
 async function carregar(){
-  const [html,cron]=await Promise.all([txt('index.html'),txt('cron.json').then(JSON.parse)]);
+  const [html,cron]=await Promise.all([pegar('index.html'),pegar('cron.json').then(JSON.parse)]);
   const D=JSON.parse(new DOMParser().parseFromString(html,'text/html').querySelector('#dat').textContent);
   const url=html.match(/SUPABASE_URL='([^']+)'/)[1], key=html.match(/SUPABASE_ANON_KEY='([^']+)'/)[1];
-  LOTS=D.lots;
-  // lançamentos (somente leitura)
-  const ov={};let aviso='';
-  try{
-    for(let from=0;;from+=1000){
-      const r=await fetch(url+'/rest/v1/lancamentos?select=atv,lote,v&tipo=eq.c&order=atv,lote',{headers:{apikey:key,Authorization:'Bearer '+key,Range:from+'-'+(from+999)}});
-      if(!r.ok)throw Error(r.status);
-      const rows=await r.json();
-      for(const x of rows)ov[x.atv+'|'+x.lote]=x.v??'';
-      if(rows.length<1000)break;
-    }
-  }catch(e){aviso=' · ATENÇÃO: não li os lançamentos do banco; mostrando só a planilha'}
-  // prazos: os embutidos no app, substituídos pelos mais novos do cron.json
-  const novos={};
-  Object.keys(cron.upd||{}).filter(k=>k.includes('@')).sort((a,b)=>a.split('@')[1].localeCompare(b.split('@')[1]))
-    .forEach(k=>{if(cron.upd[k].length===LOTS.length*7)novos[k.split('@')[0]]=cron.upd[k]});
-  const CB=dn(D.cronBase), B0=dn(D.base);
-  ACTS=D.acts.map(a=>{
-    const real=LOTS.map((l,i)=>{const k=a.id+'|'+l;if(k in ov)return String(ov[k]);const s=a.d.substr(i*3,3);return s==='---'?'':s==='and'?'and':new Date((B0+parseInt(s,16))*DAY).toISOString().slice(0,10)});
-    const c=D.cron[a.id]; let bs=null,be=null;
-    if(c){const d=novos[a.id]||c.d;bs=[];be=[];LOTS.forEach((l,i)=>{const s=d.substr(i*7,7);const ok=s&&s[0]!=='-';bs.push(ok?CB+parseInt(s.slice(0,3),16):null);be.push(ok?CB+parseInt(s.slice(3,6),16):null)})}
-    return {id:String(a.id),name:a.name,done:real.map(v=>isD(v)?dn(v):null),bs,be};
+  LOTS=D.lots;const ov={};let aviso='';
+  try{for(let f=0;;f+=1000){const r=await fetch(url+'/rest/v1/lancamentos?select=atv,lote,v&tipo=eq.c&order=atv,lote',{headers:{apikey:key,Authorization:'Bearer '+key,Range:f+'-'+(f+999)}});if(!r.ok)throw Error(r.status);const rows=await r.json();for(const x of rows)ov[x.atv+'|'+x.lote]=x.v??'';if(rows.length<1000)break}}
+  catch(e){aviso=' · ATENÇÃO: não li os lançamentos do banco; mostrando só a planilha'}
+  const novos={};Object.keys(cron.upd||{}).filter(k=>k.includes('@')).sort((a,b)=>a.split('@')[1].localeCompare(b.split('@')[1])).forEach(k=>{if(cron.upd[k].length===LOTS.length*7)novos[k.split('@')[0]]=cron.upd[k]});
+  const CB=dn(D.cronBase),B0=dn(D.base);
+  const dec=d=>{const s=[],e=[];LOTS.forEach((l,i)=>{const t=d.substr(i*7,7),ok=t&&t[0]!=='-';s.push(ok?CB+parseInt(t.slice(0,3),16):null);e.push(ok?CB+parseInt(t.slice(3,6),16):null)});return [s,e]};
+  ACTS=D.acts.map((a,n)=>{
+    const real=LOTS.map((l,i)=>{const k=a.id+'|'+l;if(k in ov)return String(ov[k]);const s=a.d.substr(i*3,3);return s==='---'?'':s==='and'?'and':iso(B0+parseInt(s,16))});
+    const o={id:String(a.id),name:a.name,cor:PALETA[n%PALETA.length],done:real.map(v=>isD(v)?dn(v):null),and:real.map(v=>v==='and'),lbs:null,lbe:null,abs:null,abe:null,bs:null,be:null};
+    const c=D.cron[a.id];if(c){[o.lbs,o.lbe]=dec(c.d);[o.abs,o.abe]=dec(novos[a.id]||c.d)}
+    return o;
   });
+  AI=Object.fromEntries(ACTS.map(a=>[a.id,a]));
   $('#status').textContent='Dados do aplicativo em '+br(HOJE)+aviso;
 }
+/* plano atual = cronograma do app + ajustes feitos aqui */
+function aplicarPlano(){for(const a of ACTS){if(!a.abs)continue;a.bs=[...a.abs];a.be=[...a.abe]}for(const [k,[s,e]] of Object.entries(S.plano)){const [id,l]=k.split('|'),i=LOTS.indexOf(l),a=AI[id];if(a?.bs&&a.bs[i]!=null){a.bs[i]=s;a.be[i]=e}}for(const r of S.restricoes)r.prazo=prazoLigado(r)}
 
-function atrasadas(a){return a.be?LOTS.map((l,i)=>i).filter(i=>a.be[i]!=null&&a.be[i]<HOJE&&a.done[i]==null):[]}
+function prazoLigado(r){const a=AI[r.serv];if(r.ant==null||!a?.bs)return r.prazo;const ix=r.lote?[LOTS.indexOf(r.lote)]:LOTS.map((l,i)=>i).filter(i=>a.done[i]==null);const l=ix.map(i=>a.bs[i]).filter(x=>x!=null);return l.length?iso(Math.min(...l)-r.ant):r.prazo}
 
-function kpis(){
-  let tot=0,fe=0,prev=0,feitoC=0,totC=0,atr=0,fim=0;
-  for(const a of ACTS){tot+=LOTS.length;fe+=a.done.filter(x=>x!=null).length;
-    if(!a.be)continue;
-    a.be.forEach((b,i)=>{if(b==null)return;totC++;if(b<=HOJE)prev++;if(a.done[i]!=null)feitoC++;if(b>fim)fim=b});
-    atr+=Math.max(0,a.be.filter(b=>b!=null&&b<=HOJE).length-a.done.filter(x=>x!=null).length)}
-  const p=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
-  $('#kpis').innerHTML=[[p(fe/tot*100),'Avanço geral (todos os serviços)'],[p(prev/totC*100),'Previsto até hoje (cronograma)'],[p(feitoC/totC*100),'Realizado (cronograma)'],[atr,'Saldo atrasado · serviços × casas'],[br(fim),'Fim no cronograma']]
-    .map(([v,t])=>`<div class="kpi"><b>${v}</b><span class="mute">${t}</span></div>`).join('');
+/* ---------- cálculos ---------- */
+let MED={};
+function indexarMed(){MED={};[...S.medicoes].sort((a,b)=>a.data.localeCompare(b.data)).forEach(m=>{for(const [k,v] of Object.entries(m.itens))(MED[k]||=[]).push([dn(m.data),v/100])})}
+function feito(a,i,d=HOJE){if(a.done[i]!=null&&a.done[i]<=d)return 1;let v=0;for(const [x,p] of MED[a.id+'|'+LOTS[i]]||[])if(x<=d)v=p;return v}
+const comCron=()=>ACTS.filter(a=>a.be);
+function pontos(tipo){const P=[];for(const a of comCron())a.be.forEach((b,i)=>{if(b==null)return;if(tipo==='base')P.push([a.lbe[i],1]);else if(tipo==='prev')P.push([b,1]);else{if(a.done[i]!=null)P.push([a.done[i],1]);else{let ant=0;for(const [d,p] of MED[a.id+'|'+LOTS[i]]||[]){P.push([d,p-ant]);ant=p}}}});return P.sort((x,y)=>x[0]-y[0])}
+const acum=(P,d)=>{let s=0;for(const [x,v] of P){if(x>d)break;s+=v}return s};
+const totalPac=()=>comCron().reduce((s,a)=>s+a.be.filter(x=>x!=null).length,0);
+const atrasadas=a=>a.be?LOTS.map((l,i)=>i).filter(i=>a.be[i]!=null&&a.be[i]<HOJE&&feito(a,i)<1):[];
+const fimDe=k=>Math.max(...comCron().flatMap(a=>a[k].filter(x=>x!=null)));
+const ajustes=()=>{const n=Object.keys(S.plano).length;return n?'Atenção: cronograma ajustado neste site em '+n+' bloco(s). Previsto, IDP, atraso e datas podem diferir do aplicativo.':''};
+function indicadores(){
+  const T=totalPac(),P=pontos('prev'),R=pontos('real'),B=pontos('base'),p=acum(P,HOJE)/T,r=acum(R,HOJE)/T,b=acum(B,HOJE)/T;
+  let d=P[0][0];while(d<HOJE&&acum(P,d)<r*T)d++;
+  let g=0,gt=0;for(const a of ACTS){LOTS.forEach((l,i)=>g+=feito(a,i));gt+=LOTS.length}
+  return {T,p,r,b,idp:p?r/p:1,atraso:HOJE-d,geral:g/gt,saldo:comCron().reduce((s,a)=>s+Math.max(0,a.be.filter(x=>x!=null&&x<=HOJE).length-a.done.filter(x=>x!=null).length),0)};
 }
 
-function eixoMeses(x0,x1,X,h){
-  let s='',d=new Date(x0*DAY);d.setUTCDate(1);
-  const passo=Math.max(1,Math.ceil((x1-x0)/30/12));
-  for(d.setUTCMonth(d.getUTCMonth()+1);d/DAY<=x1;d.setUTCMonth(d.getUTCMonth()+passo)){
-    const x=X(d/DAY);s+=`<line x1="${x}" x2="${x}" y1="0" y2="${h}" stroke="var(--line)"/><text x="${x+3}" y="${h+13}">${String(d.getUTCMonth()+1).padStart(2,'0')}/${String(d.getUTCFullYear()).slice(2)}</text>`}
-  const hx=X(HOJE);return s+`<line x1="${hx}" x2="${hx}" y1="0" y2="${h}" stroke="var(--late)" stroke-width="1.5"/>`;
+/* ---------- gráficos ---------- */
+const legenda=l=>`<div class="leg">${l.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>`;
+function linhas(series,x0,x1,fmt){ /* series: [nome,cor,fn(d),ate] ; fn devolve fração 0..1 */
+  const W=1000,H=250,L=44,X=d=>L+(d-x0)/(x1-x0||1)*(W-L-8),Y=v=>H-v*(H-10);let s='';
+  for(const v of [0,.25,.5,.75,1])s+=`<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="0" y="${Y(v)+4}">${v*100}%</text>`;
+  const passo=Math.max(1,Math.round((x1-x0)/300));let dt=new Date(x0*DAY);dt.setUTCDate(1);
+  for(dt.setUTCMonth(dt.getUTCMonth()+1);dt/DAY<=x1;dt.setUTCMonth(dt.getUTCMonth()+passo))s+=`<text x="${X(dt/DAY)}" y="${H+14}">${mesDe(dt/DAY)}</text>`;
+  for(const [n,cor,fn,ate=x1,trac] of series){let p='';for(let d=x0;d<=ate;d+=3)p+=(p?'L':'M')+X(d).toFixed(1)+','+Y(fn(d)).toFixed(1);if(ate>=x0)p+=(p?'L':'M')+X(ate)+','+Y(fn(ate));s+=`<path d="${p}" fill="none" stroke="${cor}" stroke-width="2.2" ${trac?'stroke-dasharray="6 4"':''}/>`}
+  s+=`<line x1="${X(HOJE)}" x2="${X(HOJE)}" y1="0" y2="${H}" stroke="var(--late)"/>`;
+  for(let d=segunda(x0);d<=x1;d+=7){const vals=series.filter(z=>d<=(z[3]??x1)).map(z=>z[0]+': '+fmt(z[2](d)));s+=`<rect x="${X(d)}" y="0" width="${X(d+7)-X(d)}" height="${H}" fill="transparent" data-tip="${esc(br(d)+'\n'+vals.join('\n'))}"/>`}
+  return `<svg viewBox="0 0 ${W} ${H+18}" style="width:100%">${s}</svg>`+legenda(series.map(z=>[z[0],z[1]]));
+}
+function barras(cats,series,fmt){ /* series: [nome,cor,valores] */
+  const n=cats.length||1,W=Math.max(1000,n*series.length*16),H=220,L=10,passo=(W-L)/n,max=Math.max(1e-9,...series.flatMap(z=>z[2]));let s='';
+  cats.forEach((c,k)=>{const lg=passo*.8/series.length;series.forEach((z,j)=>{const h=Math.max(0,z[2][k])/max*(H-20);s+=`<rect x="${L+k*passo+passo*.1+j*lg}" y="${H-h}" width="${Math.max(2,lg-2)}" height="${h}" fill="${z[1]}"/>`});
+    s+=`<text x="${L+k*passo+passo/2}" y="${H+14}" text-anchor="middle">${n>18&&k%2?'':c}</text><rect x="${L+k*passo}" y="0" width="${passo}" height="${H}" fill="transparent" data-tip="${esc(c+'\n'+series.map(z=>z[0]+': '+fmt(z[2][k])).join('\n'))}"/>`});
+  return `<div class="scroll"><svg viewBox="0 0 ${W} ${H+18}" style="width:100%;min-width:${Math.min(W,640)}px">${s}</svg></div>`+legenda(series.map(z=>[z[0],z[1]]));
+}
+function meses(x0,x1){const l=[];let d=new Date(x0*DAY);d.setUTCDate(1);while(d/DAY<=x1){const ini=d/DAY,r=new Date(d);r.setUTCMonth(r.getUTCMonth()+1);l.push([ini,r/DAY-1]);d=r}return l}
+const progresso=(nome,v,cor)=>`<div style="margin-top:10px"><div style="display:flex;justify-content:space-between"><span>${nome}</span><b>${pc(v)}</b></div><div class="prog"><i style="width:${Math.min(100,v*100)}%;background:${cor}"></i></div></div>`;
+
+/* ---------- abas ---------- */
+const ABAS=[['painel','Painel'],['cronograma','Cronograma'],['medicoes','Medições'],['restricoes','Restrições'],['programacao','Programação (PPC)'],['orcamento','Orçamento'],['relatorios','Relatórios']];
+let aba='painel', sub={painel:'Geral'}, V={};
+const view=html=>$('#view').innerHTML=html;
+function ir(a){aba=ABAS.some(x=>x[0]===a)?a:'painel';location.hash=aba;$('#menu').hidden=$('#side').hidden=$('#tip').hidden=true;
+  $$('#nav [data-aba]').forEach(b=>b.toggleAttribute('aria-current',false));const b=$(`#nav [data-aba="${aba}"]`);b.setAttribute('aria-current','page');
+  $('#titulo').textContent=b.textContent+' · Residencial Levitti Promissão';V[aba]()}
+
+/* ----- Painel ----- */
+V.painel=()=>{
+  view(`<div class="bar">${['Geral','Curto prazo','Físico-financeiro'].map(n=>`<button data-sub="${n}" aria-pressed="${sub.painel===n}">${n}</button>`).join('')}</div><div id="pc"></div>`);
+  $$('[data-sub]').forEach(b=>b.onclick=()=>{sub.painel=b.dataset.sub;V.painel()});
+  ({Geral:painelGeral,'Curto prazo':painelCurto,'Físico-financeiro':painelFin})[sub.painel]();
+};
+function painelGeral(){
+  const k=indicadores(),B=pontos('base'),P=pontos('prev'),R=pontos('real'),x0=Math.min(B[0][0],P[0][0]),x1=Math.max(fimDe('be'),fimDe('lbe'),HOJE),T=k.T;
+  const val=Object.values(S.valores).reduce((s,v)=>s+v,0),ag=financeiro().ag,ult=[...S.medicoes].sort((a,b)=>b.data.localeCompare(a.data))[0];
+  const M=meses(x0,x1),mens=l=>M.map(([i,f])=>(acum(l,f)-acum(l,i-1))/T);
+  $('#pc').innerHTML=`<p class="late">${ajustes()}</p><div class="grid">
+  <div class="card"><h2>Informações gerais</h2><div>Início ${br(Math.min(...comCron().flatMap(a=>a.bs.filter(x=>x!=null))))}<br>Fim atual <b>${br(fimDe('be'))}</b><br>Fim da linha de base ${br(fimDe('lbe'))}</div><div class="mute">Valor total: ${val?reais(val):'informe em Orçamento'}</div></div>
+  <div class="card"><h2>Performance de prazo</h2><div class="bar" style="gap:24px"><div>IDP<div class="big ${k.idp<.9?'late':''}">${k.idp.toFixed(2).replace('.',',')}</div></div><div>Atraso<div class="big ${k.atraso>0?'late':''}">${k.atraso} dias</div></div></div><div class="mute">IDP = realizado ÷ previsto. Atraso = há quantos dias o previsto estava no ponto onde a obra está hoje.</div></div>
+  <div class="card"><h2>Valor agregado (realizado)</h2><div class="big">${val?reais(ag):'–'}</div><div class="mute">Última medição feita aqui: ${ult?br(dn(ult.data)):'nenhuma'}</div><div class="mute">Saldo atrasado: <b>${k.saldo}</b> serviços × casas · avanço geral <b>${pc(k.geral)}</b></div></div></div>
+  <div class="card"><h2>Avanço físico</h2>${progresso('Base',k.b,'var(--base)')}${progresso('Previsto',k.p,'var(--prev)')}${progresso('Realizado',k.r,'var(--real)')}</div>
+  <div class="card"><h2>Curva S</h2>${linhas([['Base','var(--base)',d=>acum(B,d)/T],['Previsto','var(--prev)',d=>acum(P,d)/T],['Realizado','var(--real)',d=>acum(R,d)/T,HOJE]],x0,x1,pc)}</div>
+  <div class="card"><h2>Progresso mensal</h2>${barras(M.map(m=>mesDe(m[0])),[['Base','var(--base)',mens(B)],['Previsto','var(--prev)',mens(P)],['Realizado','var(--real)',mens(R)]],pc)}</div>`;
+}
+function pctSemana(ini){const T=totalPac(),f=l=>(acum(l,ini+6)-acum(l,ini-1))/T;return {b:f(pontos('base')),p:f(pontos('prev')),r:f(pontos('real'))}}
+function painelCurto(){
+  const sem=segunda(HOJE),S5=[-4,-3,-2,-1,0].map(n=>sem+n*7),d=S5.map(pctSemana),at=d[4];
+  const det=[];for(const a of comCron())LOTS.forEach((l,i)=>{if(a.be[i]!=null&&a.bs[i]<=sem+6&&a.be[i]>=sem)det.push([a,i])});
+  const previstos=det.filter(([a,i])=>a.be[i]<=sem+6),ok=previstos.filter(([a,i])=>feito(a,i)===1).length,r=ppcDe(iso(sem));
+  $('#pc').innerHTML=`<div class="grid">${[['Previsto na semana',pc(at.p)],['Realizado na semana',pc(at.r)],['PPC da semana',r?pc(r.ok/r.n):'sem programação'],['Aderência',previstos.length?pc(ok/previstos.length):'–']].map(([t,v])=>`<div class="card"><div class="mute">${t}</div><div class="big">${v}</div></div>`).join('')}</div>
+  <div class="card"><h2>Progresso semanal</h2>${barras(S5.map(curto),[['Base','var(--base)',d.map(x=>x.b)],['Previsto','var(--prev)',d.map(x=>x.p)],['Realizado','var(--real)',d.map(x=>x.r)]],pc)}<h2 style="margin-top:14px">Acumulado</h2>${linhas([['Base','var(--base)',x=>acum(pontos('base'),x)/totalPac()],['Previsto','var(--prev)',x=>acum(pontos('prev'),x)/totalPac()],['Realizado','var(--real)',x=>acum(pontos('real'),x)/totalPac(),HOJE]],S5[0],sem+6,pc)}<div class="mute">Aderência = serviços que venciam nesta semana e já estão concluídos.</div></div>
+  <div class="card"><h2>Detalhamento dos pacotes da semana</h2><div class="scroll" style="max-height:420px"><table><tr><th>Serviço</th><th>Casa</th><th>Previsto</th><th class="r">Realizado</th></tr>${det.map(([a,i])=>`<tr><td>${esc(a.name)}</td><td>${LOTS[i]}</td><td>${curto(a.bs[i])} a ${curto(a.be[i])}</td><td class="r">${pc(feito(a,i))}</td></tr>`).join('')||'<tr><td colspan="4">Nada previsto nesta semana.</td></tr>'}</table></div></div>`;
+}
+function lerBanco(){return S.banco.split('\n').map(l=>{const m=l.trim().match(/^(\d{1,2})\/(\d{4})\s*[;\t]\s*([\d.,]+)\s*%?$/);if(!m||+m[1]<1||+m[1]>12)return null;const v=numero(m[3]);return v<=100?{d:Date.UTC(+m[2],+m[1],0)/DAY,v:v/100}:null}).filter(Boolean).sort((a,b)=>a.d-b.d)}
+function financeiro(){
+  const B=[],P=[],R=[];let base=0;
+  for(const a of comCron()){const v=S.valores[a.id];if(!v)continue;const n=a.be.filter(x=>x!=null).length;a.be.forEach((b,i)=>{if(b==null)return;base+=v/n;B.push([a.lbe[i],v/n]);P.push([b,v/n]);if(a.done[i]!=null)R.push([a.done[i],v/n]);else{let ant=0;for(const [d,p] of MED[a.id+'|'+LOTS[i]]||[]){R.push([d,(p-ant)*v/n]);ant=p}}})}
+  [B,P,R].forEach(l=>l.sort((x,y)=>x[0]-y[0]));return {B,P,R,base,ag:acum(R,HOJE)};
+}
+let emReais=true, acumulado=false;
+function grafDesvio(d){d=d.filter(x=>Math.abs(x[3])>=.01);if(!d.length)return '';const m=Math.max(...d.map(x=>Math.abs(x[3])));return `<div style="margin-bottom:12px">${d.map(x=>{const w=Math.abs(x[3])/m*50;return `<div style="display:flex;gap:8px;align-items:center;font-size:12px" data-tip="${esc(x[0]+': '+reais(x[3]))}"><span style="width:38%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none">${esc(x[0])}</span><span style="flex:1;position:relative;height:11px;pointer-events:none"><i style="position:absolute;top:0;bottom:0;${x[3]<0?'right:50%':'left:50%'};width:${w}%;background:${x[3]<0?'var(--late)':'#1b8a3a'}"></i><i style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:#999"></i></span></div>`}).join('')}</div>`}
+function painelFin(){
+  const f=financeiro(),bco=lerBanco();
+  if(!f.base){$('#pc').innerHTML='<div class="card">Para ver o físico-financeiro, informe o valor de cada serviço na aba <b>Orçamento</b>.</div>';return}
+  const {B,P,R,base}=f,x0=Math.min(B[0][0],P[0][0]),x1=Math.max(fimDe('be'),HOJE,...bco.map(x=>x.d)),M=meses(x0,x1),fmt=v=>emReais?reais(v*base):pc(v);
+  const mens=l=>M.map(([i,fi])=>(acum(l,fi)-acum(l,i-1))/base),noBanco=d=>{let v=0;for(const x of bco)if(x.d<=d)v=x.v;return v};
+  const desv=comCron().filter(a=>S.valores[a.id]).map(a=>{const n=a.be.filter(x=>x!=null).length,v=S.valores[a.id]/n;const pr=a.be.filter(x=>x!=null&&x<=HOJE).length*v,re=LOTS.reduce((s,l,i)=>s+(a.be[i]!=null?feito(a,i)*v:0),0);return [a.name,pr,re,re-pr]}).sort((a,b)=>a[3]-b[3]);
+  const series=[['Previsto (obra)','var(--prev)',d=>acum(P,d)/base],['Base (obra)','var(--base)',d=>acum(B,d)/base],['Realizado (obra)','var(--real)',d=>acum(R,d)/base,HOJE]];
+  if(bco.length)series.push(['Financiamento (banco)','#8e24aa',noBanco,x1,true]);
+  $('#pc').innerHTML=`<div class="bar"><button id="un" aria-pressed="${emReais}">R$</button><button id="up" aria-pressed="${!emReais}">%</button></div>
+  <div class="grid">${[['Orçamento com prazo',reais(base)],['Previsto até hoje',reais(acum(P,HOJE))],['Valor agregado',reais(f.ag)],['Desvio',`<span class="${f.ag<acum(P,HOJE)?'late':''}">${reais(f.ag-acum(P,HOJE))}</span>`]].map(([t,v])=>`<div class="card"><div class="mute">${t}</div><div class="big">${v}</div></div>`).join('')}</div>
+  <div class="card"><h2>Curva físico-financeira ${bco.length?'· orçamento × financiamento':''}</h2>${linhas(series,x0,x1,fmt)}${(u=>u?`<p>Banco em ${br(u.d)}: <b>${pc(u.v)}</b> · obra executada na mesma data: <b>${pc(acum(R,u.d)/base)}</b></p>`:'')(bco.filter(x=>x.d<=HOJE).at(-1))}</div>
+  <div class="card"><h2>Desembolso previsto × valor agregado por mês</h2><label><input type="checkbox" id="va" ${acumulado?'checked':''}> Visão acumulada</label>${barras(M.map(m=>mesDe(m[0])),[['Previsto','var(--prev)',acumulado?M.map(([i,fi])=>acum(P,fi)/base):mens(P)],['Agregado','var(--base)',acumulado?M.map(([i,fi])=>i<=HOJE?acum(R,Math.min(fi,HOJE))/base:0):mens(R)],...(bco.length?[['Banco','#8e24aa',M.map(([i,fi])=>acumulado?noBanco(fi):Math.max(0,noBanco(fi)-noBanco(i-1)))]]:[])],fmt)}</div>
+  <div class="card"><h2>Análise de desvios</h2>${grafDesvio(desv)}<div class="scroll" style="max-height:420px"><table><tr><th>Serviço</th><th class="r">Previsto até hoje</th><th class="r">Agregado</th><th class="r">Desvio</th></tr>${desv.map(x=>`<tr><td>${esc(x[0])}</td><td class="r">${reais(x[1])}</td><td class="r">${reais(x[2])}</td><td class="r ${x[3]<0?'late':''}">${reais(x[3])}</td></tr>`).join('')}</table></div></div>`;
+  $('#va').onchange=e=>{acumulado=e.target.checked;painelFin()};$('#un').onclick=()=>{emReais=true;painelFin()};$('#up').onclick=()=>{emReais=false;painelFin()};
 }
 
-const curto=n=>br(n).slice(0,5);
-function situacao(a,i){
-  if(a.done[i]!=null)return ['ok','✓ '+curto(a.done[i]),'Concluído em '+br(a.done[i])];
-  if(a.be[i]==null)return ['','–','Sem prazo'];
-  if(a.be[i]<HOJE)return ['atr','! '+curto(a.be[i]),'Atrasado: prazo era '+br(a.be[i])];
-  return ['prev',curto(a.be[i]),'Previsto para '+br(a.be[i])];
-}
-
-const PALETA=['#c62828','#1b8a3a','#1565c0','#6d3b1f','#8e24aa','#b7860b','#0f3b57','#00838f','#ad1457','#5d6d1e','#4527a0','#d35400'];
-function balanco(idx,servs){
-  const dia=+$('#zoom').value,L=64,T=dia>=16?48:34,sub=16,x0=Math.min(...servs.flatMap(a=>a.bs.filter(x=>x!=null)),HOJE)-3,fimLB=Math.max(...ACTS.filter(a=>a.be).flatMap(a=>a.be.filter(x=>x!=null))),x1=Math.max(fimLB,HOJE)+7;
-  const W=L+(x1-x0+1)*dia,X=d=>L+(d-x0)*dia,cor=a=>PALETA[ACTS.indexOf(a)%PALETA.length];
-  let y=T,linhas='',blocos='',casas='';
-  [...idx].reverse().forEach(i=>{
-    const itens=servs.filter(a=>a.bs[i]!=null).sort((a,b)=>a.bs[i]-b.bs[i]),fim=[];
-    const pos=itens.map(a=>{let n=fim.findIndex(f=>f<a.bs[i]);if(n<0)n=fim.length;fim[n]=a.be[i];return n});
-    const h=Math.max(1,fim.length)*sub+6;
-    itens.forEach((a,k)=>{const [c,,d]=situacao(a,i),ok=c==='ok',x=X(a.bs[i]),w=(a.be[i]-a.bs[i]+1)*dia-1,by=y+3+pos[k]*sub,cabe=Math.floor((w-4)/5.6),nome=(ok?'✓ ':'')+a.name;
-      blocos+=`<g><title>${LOTS[i]} · ${esc(a.name)}\nPeríodo ${br(a.bs[i])} a ${br(a.be[i])}\n${d}</title><rect x="${x}" y="${by}" width="${w}" height="${sub-2}" rx="2" fill="${cor(a)}" fill-opacity="${ok?.35:1}" ${c==='atr'?'stroke="#e00000" stroke-width="2"':''}/>${cabe>1?`<text x="${x+3}" y="${by+10.5}" style="fill:${ok?'#222':'#fff'};font-size:10px;font-weight:600">${esc(nome.slice(0,cabe))}</text>`:''}</g>`});
-    casas+=`<text x="8" y="${y+h/2+4}" style="fill:#222;font-size:12px">${LOTS[i]}</text><line x1="0" x2="${L}" y1="${y+h}" y2="${y+h}" stroke="#ddd"/>`;
-    y+=h;linhas+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#ddd"/>`});
-  const H=y;let fundo='',topo=`<rect x="0" y="0" width="${W}" height="${T}" fill="#f1f3f6"/>`;
-  for(let d=x0;d<=x1;d++){const dt=new Date(d*DAY),s=dt.getUTCDay(),x=X(d);
-    if(s===0||s===6)fundo+=`<rect x="${x}" y="${T}" width="${dia}" height="${H-T}" fill="#eceef1"/>`;
-    if(dia>=16)topo+=`<text x="${x+dia/2}" y="44" text-anchor="middle" style="fill:#666;font-size:10px">${'DSTQQSS'[s]}</text>`;
-    if(s===1||d===x0){fundo+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H}" stroke="#d5d9df"/>`;if(dia*7>=28)topo+=`<text x="${x+3}" y="29" style="fill:#444;font-size:10px">${String(dt.getUTCDate()).padStart(2,'0')}</text>`}
-    if(dt.getUTCDate()===1||d===x0)topo+=`<line x1="${x}" x2="${x}" y1="0" y2="${T}" stroke="#bbb"/><text x="${x+4}" y="13" style="fill:#222;font-weight:600">${dt.toLocaleDateString('pt-BR',{month:'short',year:'numeric',timeZone:'UTC'})}</text>`}
-  const marcas=`<line x1="${X(HOJE)}" x2="${X(HOJE)}" y1="${T}" y2="${H}" stroke="#10243e" stroke-width="3"/><line x1="${X(fimLB+1)}" x2="${X(fimLB+1)}" y1="${T}" y2="${H}" stroke="#c00000" stroke-width="3"/>`;
-  const cx=$('#lob');
-  cx.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:${W}px;min-width:${W}px;height:${H}px;background:#fff">${fundo}${linhas}${blocos}${marcas}<g class="ft">${topo}</g><g class="fe"><rect x="0" y="0" width="${L}" height="${H}" fill="#fff"/><line x1="${L}" x2="${L}" y1="0" y2="${H}" stroke="#bbb"/>${casas}</g><g class="fc"><rect width="${L}" height="${T}" fill="#f1f3f6"/><text x="8" y="13" style="fill:#444">Mês</text><text x="8" y="29" style="fill:#444">Semana</text>${dia>=16?'<text x="8" y="44" style="fill:#444">Dia</text>':''}</g></svg>`;
-  const ft=cx.querySelector('.ft'),fe=cx.querySelector('.fe'),fc=cx.querySelector('.fc');
-  cx.onscroll=()=>{ft.setAttribute('transform',`translate(0,${cx.scrollTop})`);fe.setAttribute('transform',`translate(${cx.scrollLeft},0)`);fc.setAttribute('transform',`translate(${cx.scrollLeft},${cx.scrollTop})`)};
-  cx.scrollLeft=Math.max(0,X(HOJE)-cx.clientWidth*.6);cx.scrollTop=0;cx.onscroll();
-}
-
-function linha(){
-  $('#chips').innerHTML=sel.map((id,n)=>`<button data-id="${id}" title="Tirar"><i class="sw" style="background:${COR[n]}"></i>${esc(ACTS.find(a=>a.id===id).name)} ×</button>`).join(' ');
-  $('#add').innerHTML='<option value="">+ Serviço (até 5)…</option>'+ACTS.filter(a=>a.be&&!sel.includes(a.id)).map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
-  document.querySelectorAll('#visoes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===visao));
-  $('#quad').hidden=visao==='ritmo';$('#zoom').hidden=$('#ltodos').hidden=visao!=='tempo';const tudo=visao==='tempo'&&$('#todos').checked;$('#add').hidden=$('#chips').hidden=tudo;
-  const acts=sel.map(id=>ACTS.find(a=>a.id===id)), q=$('#quad').value;
-  $('#ajuda').textContent={quadro:'Uma linha por casa, uma coluna por serviço. Verde = concluído (data). Vermelho = atrasado (data do prazo). Cinza = a vencer (data do prazo).',
-    tempo:'Cada bloco é um serviço em uma casa. Apagado com ✓ = já medido (concluído). Cor forte = a fazer. Contorno vermelho = atrasado. Linha azul-escura = hoje. Linha vermelha = fim do cronograma. Passe o mouse no bloco para ver os detalhes.',
-    ritmo:'Quantidade de casas concluídas ao longo do tempo. Tracejado = previsto. Cheio = realizado. A distância entre os dois é o atraso.'}[visao];
-  if(!acts.length){$('#lob').innerHTML='<p class="mute">Escolha um serviço.</p>';return}
-  const idx=LOTS.map((l,i)=>i).filter(i=>!q||LOTS[i][0]===q);
-  if(visao==='quadro'){
-    $('#lob').innerHTML=`<table class="quadro"><thead><tr><th>Casa</th>${acts.map(a=>`<th>${esc(a.name)}<div class="mute">${idx.filter(i=>a.done[i]!=null).length} de ${idx.length}</div></th>`).join('')}</tr></thead><tbody>${idx.map(i=>`<tr><th>${LOTS[i]}</th>${acts.map(a=>{const [c,t,d]=situacao(a,i);return `<td class="${c}" title="${d}">${t}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
-  }else if(visao==='tempo'){
-    balanco(idx,$('#todos').checked?ACTS.filter(x=>x.be):acts);
+/* ----- Cronograma (linha de balanço) ----- */
+const F={quad:'A',dia:18,serv:'',atraso:false,base:false,links:true,visao:'tempo',sel:['40','50','52']};
+const VISOES=[['tempo','Linha de balanço'],['quadro','Quadro por casa'],['ritmo','Ritmo']];
+const barraVisao=()=>`<div class="bar noprint">${VISOES.map(([k,n])=>`<button data-v="${k}" aria-pressed="${F.visao===k}">${n}</button>`).join('')}</div>`;
+const ligarVisao=()=>$$('[data-v]').forEach(b=>b.onclick=()=>{F.visao=b.dataset.v;V.cronograma()});
+function outraVisao(){
+  const acts=F.sel.map(id=>AI[id]).filter(a=>a?.be),idx=LOTS.map((l,i)=>i).filter(i=>!F.quad||LOTS[i][0]===F.quad);
+  view(`<div class="card">${barraVisao()}<div class="bar"><select id="fq" ${F.visao==='ritmo'?'hidden':''}>${['','A','B','C','D'].map(q=>`<option value="${q}" ${F.quad===q?'selected':''}>${q?'Quadra '+q:'Todas as quadras'}</option>`).join('')}</select><select id="ad"><option value="">+ Serviço (até 5)…</option>${comCron().filter(a=>!F.sel.includes(a.id)).map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select>${acts.map((a,n)=>`<button data-x="${a.id}" title="Tirar"><i style="display:inline-block;width:10px;height:10px;background:${PALETA[n]}"></i> ${esc(a.name)} ×</button>`).join('')}</div><div id="ov"></div></div>`);
+  ligarVisao();$('#fq').onchange=e=>{F.quad=e.target.value;outraVisao()};$('#ad').onchange=e=>{if(e.target.value&&F.sel.length<5){F.sel.push(e.target.value);outraVisao()}};
+  $$('[data-x]').forEach(b=>b.onclick=()=>{F.sel=F.sel.filter(x=>x!==b.dataset.x);outraVisao()});
+  if(!acts.length){$('#ov').innerHTML='<p class="mute">Escolha um serviço.</p>';return}
+  if(F.visao==='quadro'){
+    $('#ov').innerHTML=`<div class="scroll" style="max-height:65vh"><table><tr><th>Casa</th>${acts.map(a=>`<th>${esc(a.name)}<div class="mute">${idx.filter(i=>feito(a,i)===1).length} de ${idx.length}</div></th>`).join('')}</tr>${idx.map(i=>`<tr><th>${LOTS[i]}</th>${acts.map(a=>{const p=feito(a,i),b=a.be[i];return p===1?`<td style="background:#d8f0dd">✓ ${a.done[i]!=null?curto(a.done[i]):'medido'}</td>`:b==null?'<td>–</td>':`<td style="background:${b<HOJE?'#fbdcdc':'#eef1f5'}">${b<HOJE?'! ':''}${curto(b)}${p?' · '+pc(p):''}</td>`}).join('')}</tr>`).join('')}</table></div><div class="mute">Verde = concluído (data). Vermelho = atrasado (data do prazo). Cinza = a vencer.</div>`;
   }else{
-    const all=[HOJE];for(const a of acts)for(let i=0;i<LOTS.length;i++){if(a.be[i]!=null)all.push(a.be[i]);if(a.done[i]!=null)all.push(a.done[i])}
-    const x0=Math.min(...all)-5,x1=Math.max(...all)+5,L=34,W=1060,H=380,X=d=>L+(d-x0)/(x1-x0)*(W-L-12),Y=v=>H-v/LOTS.length*(H-12);
-    let s=eixoMeses(x0,x1,X,H);
-    for(const v of [0,32,64,96,128])s+=`<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="0" y="${Y(v)+4}">${v}</text>`;
-    const caminho=(arr,ate)=>{let p='',k=0;arr.sort((a,b)=>a-b);for(let d=x0;d<=ate;d++){while(k<arr.length&&arr[k]<=d)k++;p+=(p?'L':'M')+X(d).toFixed(1)+','+Y(k).toFixed(1)}return p};
-    acts.forEach((a,n)=>{const P=a.be.filter(x=>x!=null),R=a.done.filter(x=>x!=null);
-      s+=`<path d="${caminho(P,x1)}" fill="none" stroke="${COR[n]}" stroke-width="2" stroke-dasharray="7 5"/><path d="${caminho(R,HOJE)}" fill="none" stroke="${COR[n]}" stroke-width="4"><title>${esc(a.name)}</title></path>`});
-    $('#lob').innerHTML=`<svg viewBox="0 0 ${W} ${H+18}">${s}</svg><div>${acts.map((a,n)=>`<div><i class="sw" style="background:${COR[n]}"></i>${esc(a.name)}: <b>${a.done.filter(x=>x!=null).length}</b> casas concluídas · previsto até hoje <b>${a.be.filter(x=>x!=null&&x<=HOJE).length}</b></div>`).join('')}</div>`;
+    const todas=[HOJE];for(const a of acts)LOTS.forEach((l,i)=>{if(a.be[i]!=null)todas.push(a.be[i]);if(a.done[i]!=null)todas.push(a.done[i])});
+    const series=[];acts.forEach((a,n)=>{const P=a.be.filter(x=>x!=null).map(x=>[x,1]).sort((x,y)=>x[0]-y[0]),R=a.done.filter(x=>x!=null).map(x=>[x,1]).sort((x,y)=>x[0]-y[0]);series.push([a.name+' (previsto)',PALETA[n],d=>acum(P,d)/LOTS.length,undefined,true],[a.name+' (realizado)',PALETA[n],d=>acum(R,d)/LOTS.length,HOJE])});
+    $('#ov').innerHTML=linhas(series,Math.min(...todas)-5,Math.max(...todas)+5,v=>Math.round(v*LOTS.length)+' casas')+'<div class="mute">Casas concluídas ao longo do tempo (100% = 128). Tracejado = previsto, cheio = realizado.</div>';
   }
 }
-
-function curva(){
-  const P=[],R=[];let tot=0;
-  for(const a of ACTS)if(a.be)a.be.forEach((b,i)=>{if(b==null)return;tot++;P.push(b);if(a.done[i]!=null)R.push(a.done[i])});
-  P.sort((a,b)=>a-b);R.sort((a,b)=>a-b);
-  const x0=Math.min(P[0],R[0]??P[0]),x1=Math.max(P.at(-1),HOJE),L=34,W=1060,H=260,X=d=>L+(d-x0)/(x1-x0)*(W-L-8),Y=v=>H-v/tot*(H-8);
-  const path=(arr,ate)=>{let s='',k=0;for(let d=x0;d<=ate;d++){while(k<arr.length&&arr[k]<=d)k++;s+=(s?'L':'M')+X(d).toFixed(1)+','+Y(k).toFixed(1)}return s};
-  let s=eixoMeses(x0,x1,X,H);
-  for(const v of [0,25,50,75,100])s+=`<line x1="${L}" x2="${W}" y1="${Y(tot*v/100)}" y2="${Y(tot*v/100)}" stroke="var(--line)"/><text x="0" y="${Y(tot*v/100)+4}">${v}%</text>`;
-  s+=`<path d="${path(P,x1)}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 4"/><path d="${path(R,HOJE)}" fill="none" stroke="${COR[0]}" stroke-width="2.5"/>`;
-  $('#curva').innerHTML=`<svg viewBox="0 0 ${W} ${H+18}">${s}</svg>`;
+let selec=new Set(), desfazer=[], ligando=null;
+V.cronograma=()=>{
+  if(F.visao!=='tempo')return outraVisao();
+  view(`<div class="card">${barraVisao()}<div class="bar noprint">
+   <span>Fim atual: <b>${br(fimDe('be'))}</b> · Fim da linha de base: <b>${br(fimDe('lbe'))}</b></span><span style="flex:1"></span>
+   <select id="fq">${['','A','B','C','D'].map(q=>`<option value="${q}" ${F.quad===q?'selected':''}>${q?'Quadra '+q:'Todas as quadras'}</option>`).join('')}</select>
+   <select id="fs"><option value="">Todos os serviços</option>${comCron().map(a=>`<option value="${a.id}" ${F.serv===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
+   <select id="fz">${[[44,'Dias'],[18,'Semanas'],[6,'Meses']].map(([v,n])=>`<option value="${v}" ${F.dia===v?'selected':''}>${n}</option>`).join('')}</select>
+   <button id="hj">Hoje</button><button id="un" ${desfazer.length?'':'disabled'}>Desfazer</button><button class="pri" id="fn">☰ Funções</button></div>
+   <div class="mute noprint" id="aj"></div><div class="scroll" id="lob"></div></div>`);
+  $('#fq').onchange=e=>{F.quad=e.target.value;V.cronograma()};$('#fs').onchange=e=>{F.serv=e.target.value;V.cronograma()};$('#fz').onchange=e=>{F.dia=+e.target.value;V.cronograma()};
+  $('#un').onclick=()=>{S.plano=desfazer.pop();salvarPlano()};$('#fn').onclick=funcoes;
+  ligarVisao();desenhar();$('#hj').onclick=()=>irHoje();irHoje();
+};
+let XH=0;
+const irHoje=()=>{const c=$('#lob');c.scrollLeft=Math.max(0,XH-c.clientWidth*.55);c.onscroll?.()};
+function desenhar(){
+  const c=$('#lob'),dia=F.dia,L=64,T=dia>=16?48:34,sub=16,servs=comCron().filter(a=>!F.serv||a.id===F.serv);
+  const idx=LOTS.map((l,i)=>i).filter(i=>!F.quad||LOTS[i][0]===F.quad);
+  const x0=Math.min(HOJE,...servs.flatMap(a=>idx.map(i=>a.bs[i]).filter(x=>x!=null)))-3,fimLB=fimDe('lbe'),x1=Math.max(fimLB,fimDe('be'),HOJE)+14;
+  const W=L+(x1-x0+1)*dia,X=d=>L+(d-x0)*dia;XH=X(HOJE);
+  let y=T,hl='',bl='',casas='';const pos={};
+  [...idx].reverse().forEach(i=>{
+    const itens=servs.filter(a=>a.bs[i]!=null&&(!F.atraso||(a.be[i]<HOJE&&feito(a,i)<1))).sort((a,b)=>a.bs[i]-b.bs[i]),fim=[];
+    const faixa=itens.map(a=>{let n=fim.findIndex(f=>f<a.bs[i]);if(n<0)n=fim.length;fim[n]=a.be[i];return n});
+    const h=Math.max(1,fim.length)*sub+6;
+    itens.forEach((a,k)=>{const id=a.id+'|'+LOTS[i],p=feito(a,i),atr=a.be[i]<HOJE&&p<1,x=X(a.bs[i]),w=(a.be[i]-a.bs[i]+1)*dia-1,by=y+3+faixa[k]*sub,cabe=Math.floor((w-4)/5.6),nome=(p===1?'✓ ':p?Math.round(p*100)+'% ':'')+a.name;
+      pos[id]=[x,x+w,by+7];
+      if(F.base&&a.lbs[i]!=null)bl+=`<rect x="${X(a.lbs[i])}" y="${by+11}" width="${(a.lbe[i]-a.lbs[i]+1)*dia-1}" height="4" fill="var(--base)"/>`;
+      bl+=`<g class="blk ${selec.has(id)?'sel':''}" data-k="${id}"><rect x="${x}" y="${by}" width="${w}" height="${sub-2}" rx="2" fill="${a.cor}" fill-opacity="${p===1?.32:1}" ${atr?'stroke="#e00000" stroke-width="2"':''}/>${p>0&&p<1?`<rect x="${x}" y="${by}" width="${w*p}" height="${sub-2}" fill="#fff" opacity=".45"/>`:''}${cabe>1?`<text x="${x+3}" y="${by+10.5}" style="fill:${p===1?'#222':'#fff'};font-size:10px;font-weight:600">${esc(nome.slice(0,cabe))}</text>`:''}</g>`});
+    casas+=`<text x="8" y="${y+h/2+4}" style="fill:#222;font-size:12px">${LOTS[i]}</text><line x1="0" x2="${L}" y1="${y+h}" y2="${y+h}" stroke="#ddd"/>`;
+    y+=h;hl+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#ddd"/>`});
+  const H=Math.max(y,T+40);let fundo='',topo=`<rect width="${W}" height="${T}" fill="#f1f3f6"/>`;
+  for(let d=x0;d<=x1;d++){const dt=new Date(d*DAY),s=dt.getUTCDay(),x=X(d);
+    if(s===0||s===6)fundo+=`<rect x="${x}" y="${T}" width="${dia}" height="${H-T}" fill="#eceef1"/>`;
+    if(dia>=16)topo+=`<text x="${x+dia/2}" y="44" text-anchor="middle" style="font-size:10px">${'DSTQQSS'[s]}</text>`;
+    if(s===1){fundo+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H}" stroke="#d5d9df"/>`;if(dia*7>=28)topo+=`<text x="${x+3}" y="29" style="font-size:10px">${String(dt.getUTCDate()).padStart(2,'0')}</text>`}
+    if(dt.getUTCDate()===1||d===x0)topo+=`<line x1="${x}" x2="${x}" y1="0" y2="${T}" stroke="#bbb"/><text x="${x+4}" y="13" style="fill:#222;font-weight:600">${mesDe(d)}</text>`}
+  let lk='';if(F.links)for(const [a,b] of S.vinculos){const p=pos[a],q=pos[b];if(p&&q)lk+=`<path d="M${p[1]},${p[2]} H${p[1]+6} V${q[2]} H${q[0]}" fill="none" stroke="#e00000" stroke-width="1.2"/><circle cx="${q[0]}" cy="${q[2]}" r="2.5" fill="#e00000"/>`}
+  const ult=S.medicoes.map(m=>dn(m.data)).sort((a,b)=>b-a)[0];
+  const v=(d,cor,tip)=>`<rect x="${X(d)}" y="${T}" width="3" height="${H-T}" fill="${cor}" data-tip="${tip}"/>`;
+  c.innerHTML=`<svg width="${W}" height="${H}">${fundo}${hl}${bl}<g pointer-events="none">${lk}</g>${v(HOJE,'#10243e','Hoje')}${v(fimLB+1,'#c00000','Fim da linha de base')}${ult!=null?v(ult+1,'#0a8a2f','Última medição: '+br(ult)):''}<g class="ft">${topo}</g><g class="fe"><rect width="${L}" height="${H}" fill="#fff"/><line x1="${L}" x2="${L}" y1="0" y2="${H}" stroke="#bbb"/>${casas}</g><g class="fc"><rect width="${L}" height="${T}" fill="#f1f3f6"/><text x="8" y="13">Mês</text><text x="8" y="29">Semana</text>${dia>=16?'<text x="8" y="44">Dia</text>':''}</g></svg>`;
+  const [ft,fe,fc]=['.ft','.fe','.fc'].map(s=>c.querySelector(s));
+  c.onscroll=()=>{ft.setAttribute('transform',`translate(0,${c.scrollTop})`);fe.setAttribute('transform',`translate(${c.scrollLeft},0)`);fc.setAttribute('transform',`translate(${c.scrollLeft},${c.scrollTop})`)};c.onscroll();
+  $('#aj').textContent=ligando?'Clique no bloco que só pode começar depois do escolhido (Esc cancela).':'Passe o mouse para detalhes. Clique seleciona (Ctrl para vários). Arraste para reprogramar. Botão direito ou duplo clique abre as ações.';
+  let toque=false;c.onpointerdown=e=>{toque=e.pointerType==='touch';arrastar(e)};
+  c.onclick=e=>{const g=e.target.closest('.blk');if(!g||!toque||ligando)return;selec=new Set([g.dataset.k]);marcar();menu(e.clientX,e.clientY,g.dataset.k,tipBloco(g.dataset.k))};
+  c.oncontextmenu=e=>{const g=e.target.closest('.blk');if(!g)return;e.preventDefault();if(!selec.has(g.dataset.k)){selec=new Set([g.dataset.k]);marcar()}menu(e.clientX,e.clientY,g.dataset.k)};
+  c.ondblclick=e=>{const g=e.target.closest('.blk');if(g)editar([g.dataset.k])};
+  c.onpointermove=e=>{const g=e.target.closest('.blk');if(g&&!e.buttons)dica(e,tipBloco(g.dataset.k));else if(!e.target.dataset.tip)$('#tip').hidden=true};
+  c.onpointerleave=e=>{if(e.pointerType!=='touch')$('#tip').hidden=true};
 }
+const marcar=()=>$$('#lob .blk').forEach(g=>g.classList.toggle('sel',selec.has(g.dataset.k)));
+const partes=k=>{const [id,l]=k.split('|');return [AI[id],LOTS.indexOf(l),l]};
+function tipBloco(k){const [a,i,l]=partes(k),p=feito(a,i),r=S.restricoes.filter(x=>x.serv===a.id&&x.col!=='Entregue'&&(!x.lote||x.lote===l)).length;
+  return `${a.name} · ${l}\nPrevisto ${br(a.bs[i])} a ${br(a.be[i])} (${a.be[i]-a.bs[i]+1} dias)\nLinha de base ${br(a.lbs[i])} a ${br(a.lbe[i])}\nRealizado ${pc(p)}${a.done[i]!=null?' em '+br(a.done[i]):''}${p<1&&a.be[i]<HOJE?'\nAtrasado há '+(HOJE-a.be[i])+' dias':''}${r?'\n⚠ '+r+' restrição(ões)':''}`}
+function arrastar(e){
+  const g=e.target.closest('.blk');$('#menu').hidden=true;if(e.button!==0||!g)return;const k=g.dataset.k;if(e.pointerType==='touch'&&!ligando)return;
+  if(ligando){if(ligando!==k){const antes=copia();S.vinculos.push([ligando,k]);gravar('vinculos');ligando=null;empurrar();desfazer.push(antes);salvarPlano()}return}
+  if(e.ctrlKey||e.metaKey){selec.has(k)?selec.delete(k):selec.add(k);marcar();return}
+  if(!selec.has(k)){selec=new Set([k]);marcar()}
+  const x=e.clientX,gs=$$('#lob .blk').filter(b=>selec.has(b.dataset.k));let d=0;$('#tip').hidden=true;
+  const mv=ev=>{d=Math.round((ev.clientX-x)/F.dia);gs.forEach(b=>b.setAttribute('transform',`translate(${d*F.dia},0)`))};
+  const fim=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',cancela)};
+  const up=()=>{fim();if(d)mover([...selec],d)},cancela=()=>{fim();gs.forEach(b=>b.removeAttribute('transform'))};addEventListener('pointercancel',cancela);
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);
+}
+const copia=()=>JSON.parse(JSON.stringify(S.plano));
+function empurrar(){
+  const atual=x=>{const [q,n]=partes(x);return S.plano[x]||[q.bs[n],q.be[n]]};
+  for(let volta=0;volta<=S.vinculos.length;volta++){let mudou=false;
+    for(const [a,b] of S.vinculos){const [,fa]=atual(a),[sb,eb]=atual(b);if(fa!=null&&sb!=null&&sb<=fa){S.plano[b]=[fa+1,fa+1+eb-sb];mudou=true}}
+    if(!mudou)break}
+}
+function mover(ks,d){desfazer.push(copia());for(const k of ks){const [a,i]=partes(k),[s,e]=S.plano[k]||[a.bs[i],a.be[i]];S.plano[k]=[s+d,e+d]}aplicarPlano();empurrar();salvarPlano()}
+function salvarPlano(){gravar('plano');aplicarPlano();if(aba==='cronograma'&&F.visao==='tempo'){const c=$('#lob'),x=c.scrollLeft,y=c.scrollTop;V.cronograma();$('#lob').scrollLeft=x;$('#lob').scrollTop=y}}
+function menu(x,y,k,info){
+  const m=$('#menu'),n=selec.size,temV=S.vinculos.some(v=>v.includes(k));
+  const it=[['Editar datas'+(n>1?` (${n} blocos)`:''),()=>editar([...selec])],['Medir (% executado)',()=>medirUm(k)],['Criar restrição',()=>{const [a,,l]=partes(k);editarRestricao(null,{serv:a.id,lote:l})}],['Vincular: escolher sucessora',()=>{ligando=k;desenhar()}],...(temV?[['Remover vínculos',()=>{S.vinculos=S.vinculos.filter(v=>!v.includes(k));gravar('vinculos');desenhar()}]]:[]),['Voltar ao cronograma do app',()=>{desfazer.push(copia());selec.forEach(q=>delete S.plano[q]);salvarPlano()}],['Selecionar este serviço em todas as casas',()=>{const id=k.split('|')[0];selec=new Set($$('#lob .blk').map(g=>g.dataset.k).filter(q=>q.split('|')[0]===id));marcar()}]];
+  m.innerHTML=(info?`<div class="mute" style="white-space:pre-line;padding:6px 9px;max-width:280px">${esc(info)}</div>`:'')+it.map((z,i)=>`<button data-i="${i}">${esc(z[0])}</button>`).join('');m.hidden=false;
+  m.style.left=Math.min(x,innerWidth-240)+'px';m.style.top=Math.min(y,innerHeight-m.offsetHeight-8)+'px';
+  m.onclick=e=>{const b=e.target.closest('button');if(b){m.hidden=true;it[b.dataset.i][1]()}};
+}
+function dialogo(html,ok){const d=$('#dlg');d.innerHTML=`<form method="dialog">${html}<div class="bar" style="margin:12px 0 0;justify-content:flex-end"><button value="x" formnovalidate>Cancelar</button><button class="pri" value="ok">Salvar</button></div></form>`;
+  d.querySelector('form').onsubmit=e=>{if(e.submitter?.value==='ok'&&ok(new FormData(e.target))===false)e.preventDefault()};d.showModal()}
+function editar(ks){
+  const [a,i,l]=partes(ks[0]);
+  dialogo(`<h2>${ks.length>1?'Edição em massa de '+ks.length+' atividades':esc(a.name)+' · '+l}</h2><label>Início<input type="date" name="s" required value="${iso(a.bs[i])}"></label><label>Duração (dias)<input type="number" name="n" min="1" max="365" required value="${a.be[i]-a.bs[i]+1}"></label>${ks.length>1?'<div class="mute">O início escolhido vale para o primeiro bloco; os outros mantêm o mesmo intervalo entre si. A duração vale para todos.</div>':''}`,f=>{
+    const d=dn(f.get('s'))-a.bs[i],n=+f.get('n');desfazer.push(copia());for(const k of ks){const [q,j]=partes(k),s=q.bs[j]+d;S.plano[k]=[s,s+n-1]}aplicarPlano();empurrar();salvarPlano()});
+}
+function funcoes(){
+  const s=$('#side');s.hidden=!s.hidden;if(s.hidden)return;
+  const liga=(k,n)=>[`${F[k]?'✓ ':''}${n}`,()=>{F[k]=!F[k];desenhar();s.hidden=true;funcoes()}];
+  const itens=['Análises',liga('atraso','Mostrar só atrasos'),['Reprogramação automática',reprogramar],liga('base','Mostrar linha de base'),liga('links','Mostrar vínculos'),['Salvar versão deste cenário',()=>{const n=prompt('Nome da versão','Cenário '+(S.versoes.length+1));if(n){S.versoes.push({nome:n,data:iso(HOJE),plano:copia()});gravar('versoes');s.hidden=true;funcoes()}}],
+   ...S.versoes.map((v,i)=>[`Abrir versão: ${v.nome} (${br(dn(v.data))})`,()=>{desfazer.push(copia());S.plano=limpar({plano:v.plano}).plano;s.hidden=true;salvarPlano()}]),['Voltar ao cronograma do app (tudo)',()=>{if(confirm('Descartar todos os ajustes de datas feitos aqui?')){desfazer.push(copia());S.plano={};s.hidden=true;salvarPlano()}}],
+   'Saída',['Imprimir',()=>{s.hidden=true;print()}],['Exportar para planilha (.csv)',exportar]];
+  s.innerHTML='<div class="bar"><b style="flex:1">Funcionalidades</b><span><button id="fx" style="margin:0">✕</button></span></div>'+itens.map((x,i)=>typeof x==='string'?`<div class="mute">${x}</div>`:`<button data-i="${i}">${esc(x[0])}</button>`).join('');
+  s.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='fx')s.hidden=true;else itens[b.dataset.i][1]()};
+}
+function reprogramar(){
+  if(!confirm('Cada serviço atrasado passa a começar hoje, mantendo durações e a ordem das casas. A ordem ENTRE serviços só é respeitada onde houver vínculos, então o fim pode ficar otimista. Dá para desfazer.'))return;
+  desfazer.push(copia());
+  for(const a of comCron()){const at=atrasadas(a);if(!at.length)continue;const d=HOJE-Math.min(...at.map(i=>a.bs[i]));LOTS.forEach((l,i)=>{if(a.bs[i]!=null&&feito(a,i)<1)S.plano[a.id+'|'+l]=[a.bs[i]+d,a.be[i]+d]})}
+  empurrar();$('#side').hidden=true;salvarPlano();
+}
+function baixar(nome,t,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:tipo}));a.download=nome;a.click()}
+const csv=l=>'\ufeff'+l.map(r=>r.map(c=>{let s=String(c??'');if(/^[=+\-@]/.test(s)&&typeof c==='string')s="'"+s;return `"${s.replace(/"/g,'""')}"`}).join(';')).join('\r\n');
+function exportar(){const l=[['Serviço','Casa','Início','Fim','Início base','Fim base','Concluído em','% executado']];for(const a of comCron())LOTS.forEach((c,i)=>{if(a.bs[i]!=null)l.push([a.name,c,br(a.bs[i]),br(a.be[i]),br(a.lbs[i]),br(a.lbe[i]),a.done[i]!=null?br(a.done[i]):'',Math.round(feito(a,i)*100)])});baixar('cronograma-'+iso(HOJE)+'.csv',csv(l),'text/csv')}
 
-const iso=n=>new Date(n*DAY).toISOString().slice(0,10);
-function medicao(){
-  const de=$('#mde').value?dn($('#mde').value):HOJE-29, ate=$('#mate').value?dn($('#mate').value):HOJE;
-  const pc=(n,d)=>d?(n/d*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'–';
-  let P=0,R=0,T=0,GR=0,per=0;
-  const rows=ACTS.map(a=>{
-    const feito=a.done.filter(x=>x!=null&&x<=ate).length, noPer=a.done.filter(x=>x!=null&&x>=de&&x<=ate).length;
-    GR+=feito;per+=noPer;
-    let tot=null,prev=null,fc=null;
-    if(a.be){tot=prev=fc=0;a.be.forEach((b,i)=>{if(b==null)return;tot++;if(b<=ate)prev++;if(a.done[i]!=null&&a.done[i]<=ate)fc++});P+=prev;R+=fc;T+=tot}
-    return {a,feito,noPer,tot,prev,fc};
+/* ----- Medições ----- */
+let med=null, medAba='atuais', busca='';
+V.medicoes=()=>med?editarMed():listaMed();
+function listaMed(){
+  const l=[...S.medicoes].sort((a,b)=>b.data.localeCompare(a.data));
+  view(`<div class="card"><div class="bar"><button class="pri" id="nova">+ Criar medição</button></div><div class="mute">As medições ficam só neste navegador e não alteram o aplicativo de produção. As casas já concluídas no aplicativo contam como 100%.</div>
+  <h2 style="margin-top:12px">Histórico de medições</h2>${l.length?`<table><tr><th>Data</th><th class="r">Itens medidos</th><th class="r">Avanço na data</th><th></th></tr>${l.map(m=>`<tr><td>${br(dn(m.data))}</td><td class="r">${Object.keys(m.itens).length}</td><td class="r">${pc(acum(pontos('real'),dn(m.data))/totalPac())}</td><td><button data-a="abrir" data-id="${esc(m.id)}">Abrir</button> <button data-a="rel" data-id="${esc(m.id)}">Relatório</button> <button data-a="del" data-id="${esc(m.id)}">Excluir</button></td></tr>`).join('')}</table>`:'<p class="mute">Nenhuma medição ainda.</p>'}</div>
+  <div class="card"><h2>Medição por período</h2><div class="bar"><label>De <input type="date" id="mde" value="${PER.de}"></label><label>até <input type="date" id="mate" value="${PER.ate}"></label></div><div id="per"></div></div>`);
+  $('#mde').onchange=$('#mate').onchange=()=>{PER.de=$('#mde').value||PER.de;PER.ate=$('#mate').value||PER.ate;periodo()};periodo();
+  $('#nova').onclick=()=>{med={id:String(Date.now()),data:iso(HOJE),itens:{},notas:{},fotos:{}};medAba='atuais';editarMed()};
+  $('#view').querySelector('table')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=S.medicoes.find(x=>x.id===b.dataset.id);
+    if(b.dataset.a==='abrir'){med=JSON.parse(JSON.stringify(m));editarMed()}else if(b.dataset.a==='rel')relatorioMed(m);else if(confirm('Excluir esta medição?')){S.medicoes=S.medicoes.filter(x=>x!==m);gravar('medicoes');indexarMed();listaMed()}});
+}
+const PER={de:iso(HOJE-29),ate:iso(HOJE)};
+function periodo(){
+  const de=dn(PER.de),ate=dn(PER.ate);let no=0,geral=0;
+  const rows=ACTS.map(a=>{const tot=a.be?a.be.filter(x=>x!=null).length:0,n=a.done.filter(x=>x!=null&&x>=de&&x<=ate).length,f=LOTS.reduce((s,l,i)=>s+feito(a,i,ate),0),prev=tot?a.be.filter(x=>x!=null&&x<=ate).length:0,fc=tot?LOTS.reduce((s,l,i)=>s+(a.be[i]!=null?feito(a,i,ate):0),0):0;no+=n;geral+=f;return {a,tot,n,f,prev,fc}});
+  const um=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:1});
+  $('#per').innerHTML=`<p>No período: <b>${no}</b> serviços × casas concluídos · realizado geral até ${br(ate)}: <b>${pc(geral/(ACTS.length*LOTS.length))}</b></p><div class="scroll" style="max-height:420px"><table><tr><th>Serviço</th><th class="r">No período</th><th class="r">Casas feitas</th><th class="r">Previsto</th><th class="r">Realizado</th><th class="r">Diferença (casas)</th></tr>${rows.map(r=>`<tr><td>${esc(r.a.name)}</td><td class="r">${r.n||'–'}</td><td class="r">${um(r.f)} de ${LOTS.length}</td><td class="r">${r.tot?pc(r.prev/r.tot):'–'}</td><td class="r">${pc(r.tot?r.fc/r.tot:r.f/LOTS.length)}</td><td class="r ${r.tot&&r.fc<r.prev?'late':''}">${r.tot?(r.fc>r.prev?'+':'')+um(r.fc-r.prev):'–'}</td></tr>`).join('')}</table></div>`;
+}
+function pacotes(){const d=dn(med.data);return comCron().map(a=>({a,ix:LOTS.map((l,i)=>i).filter(i=>{if(a.bs[i]==null||(a.done[i]!=null&&a.done[i]<=d))return false;const k=a.id+'|'+LOTS[i];if(k in med.itens)return medAba==='atuais';return medAba==='atuais'?a.bs[i]<=d:a.bs[i]>d&&a.bs[i]<=d+42})})).filter(x=>x.ix.length&&x.a.name.toLowerCase().includes(busca.toLowerCase()))}
+function editarMed(){
+  view(`<div class="card"><div class="bar"><label>Data da medição <input type="date" id="md" value="${med.data}"></label><button data-m="atuais" aria-pressed="${medAba==='atuais'}">Atividades atuais</button><button data-m="futuras" aria-pressed="${medAba==='futuras'}">Atividades futuras</button><input id="mb" placeholder="Filtrar serviço" value="${esc(busca)}"><span style="flex:1"></span><button id="mc">Cancelar</button><button class="pri" id="ms">Salvar medição</button></div><div id="ml"></div></div>`);
+  $('#md').onchange=e=>{if(isD(e.target.value)){med.data=e.target.value;listaPac()}};$$('[data-m]').forEach(b=>b.onclick=()=>{medAba=b.dataset.m;editarMed()});
+  $('#mb').oninput=e=>{busca=e.target.value;listaPac()};$('#mc').onclick=()=>{med=null;listaMed()};
+  $('#ms').onclick=()=>{const antes=S.medicoes;S.medicoes=[...antes.filter(x=>x.id!==med.id),med];if(!gravar('medicoes')){S.medicoes=antes;return}indexarMed();med=null;listaMed()};
+  listaPac();
+}
+const abertos=new Set();
+function listaPac(){
+  const d=dn(med.data),L=pacotes();
+  $('#ml').innerHTML=L.map(({a,ix})=>`<details data-id="${a.id}" ${abertos.has(a.id)?'open':''} style="border-bottom:1px solid var(--line);padding:6px 0"><summary><i style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${a.cor}"></i> <b>${esc(a.name)}</b> <span class="mute">${ix.length} casa(s)</span></summary><div class="corpo"></div></details>`).join('')||'<p class="mute">Nenhuma atividade para esta data.</p>';
+  $$('#ml details').forEach(el=>{const {a,ix}=L.find(x=>x.a.id===el.dataset.id);
+    const corpo=()=>{el.querySelector('.corpo').innerHTML=`<div class="bar" style="margin-top:8px"><button data-t="100">Marcar todas 100%</button><button data-t="p">Usar o previsto</button><label>Foto <input type="file" accept="image/*" capture="environment" class="foto"></label></div>
+      <table><tr><th>Casa</th><th class="r">Previsto</th><th>Realizado (%)</th><th>Histórico</th></tr>${ix.map(i=>{const k=a.id+'|'+LOTS[i],prev=Math.max(0,Math.min(1,(d-a.bs[i]+1)/(a.be[i]-a.bs[i]+1))),h=(MED[k]||[]).map(([x,p])=>curto(x)+': '+pc(p)).join(' · ');return `<tr><td>${LOTS[i]}</td><td class="r">${pc(prev)}</td><td><input type="number" min="0" max="100" data-k="${k}" data-p="${Math.round(prev*100)}" value="${med.itens[k]??''}" placeholder="${Math.round(feito(a,i,d)*100)}" style="width:90px"></td><td class="mute">${h||'–'}</td></tr>`}).join('')}</table>
+      <label>Observação<textarea class="nota" rows="2" style="width:100%">${esc(med.notas[a.id])}</textarea></label><div class="fotos">${(med.fotos[a.id]||[]).map((u,n)=>`<img src="${u}" data-n="${n}" alt="Foto" title="Clique para remover">`).join('')}</div>`};
+    if(el.open)corpo();
+    el.ontoggle=()=>{el.open?(abertos.add(a.id),corpo()):abertos.delete(a.id)};
+    el.onchange=async e=>{const t=e.target;if(t.dataset.k){if(t.value==='')delete med.itens[t.dataset.k];else med.itens[t.dataset.k]=Math.max(0,Math.min(100,+t.value))}else if(t.classList.contains('nota'))med.notas[a.id]=t.value;else if(t.classList.contains('foto')&&t.files[0]){try{const u=await reduzir(t.files[0]);if(JSON.stringify([...S.medicoes.filter(x=>x.id!==med.id),med]).length+u.length>TETO){alert('Limite de fotos deste navegador atingido. Esta foto não foi adicionada.');return}(med.fotos[a.id]||=[]).push(u);corpo()}catch(x){alert('Não consegui ler essa foto.')}}};
+    el.onclick=e=>{const t=e.target;if(t.dataset.t){el.querySelectorAll('input[data-k]').forEach(i=>{i.value=t.dataset.t==='100'?100:i.dataset.p;med.itens[i.dataset.k]=+i.value})}else if(t.tagName==='IMG'&&confirm('Remover esta foto?')){med.fotos[a.id].splice(+t.dataset.n,1);corpo()}};
   });
-  const barra=(nome,n,d,cor)=>`<div style="margin-top:10px"><div style="display:flex;justify-content:space-between"><span>${nome}</span><b>${pc(n,d)}</b></div><div style="height:10px;border-radius:5px;background:var(--line)"><div style="height:10px;border-radius:5px;width:${d?n/d*100:0}%;background:${cor}"></div></div></div>`;
-  $('#mbarras').innerHTML=barra('Previsto (serviços do cronograma)',P,T,'var(--mute)')+barra('Realizado (serviços do cronograma)',R,T,COR[0])+barra('Realizado geral (todos os serviços)',GR,ACTS.length*LOTS.length,COR[2])+`<p>No período: <b>${per}</b> serviços × casas concluídos.</p>`;
-  $('#mtab').innerHTML=`<table class="med"><thead><tr><th>Serviço</th><th class="r">No período</th><th class="r">Casas medidas</th><th class="r">Previsto</th><th class="r">Realizado</th><th class="r">Diferença (casas)</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.a.name)}</td><td class="r">${r.noPer||'–'}</td><td class="r">${r.feito} de ${r.tot??LOTS.length}</td><td class="r">${r.tot?pc(r.prev,r.tot):'–'}</td><td class="r">${pc(r.fc??r.feito,r.tot??LOTS.length)}</td><td class="r ${r.tot&&r.fc<r.prev?'late':''}">${r.tot?(r.fc-r.prev>0?'+':'')+(r.fc-r.prev):'–'}</td></tr>`).join('')}</tbody></table>`;
+}
+async function reduzir(f){const b=await createImageBitmap(f),e=Math.min(1,720/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*e;c.height=b.height*e;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.6)}
+function medirUm(k){const [a,i,l]=partes(k);if(a.done[i]!=null)return alert('Esta casa já está concluída no aplicativo desde '+br(a.done[i])+'.');
+  dialogo(`<h2>Medir ${esc(a.name)} · ${l}</h2><label>Data<input type="date" name="d" value="${iso(HOJE)}" required></label><label>Executado (%)<input type="number" name="p" min="0" max="100" required value="${Math.round(feito(a,i)*100)}"></label>`,f=>{const data=f.get('d');let m=S.medicoes.find(x=>x.data===data);if(!m)S.medicoes.push(m={id:String(Date.now()),data,itens:{},notas:{},fotos:{}});m.itens[k]=+f.get('p');gravar('medicoes');indexarMed();V[aba]()})}
+function relatorioMed(m){
+  const d=dn(m.data),ids=[...new Set([...Object.keys(m.itens).map(k=>k.split('|')[0]),...Object.keys(m.notas),...Object.keys(m.fotos)])].filter(id=>AI[id]),T=totalPac();
+  view(`<div class="bar noprint"><button id="vv">Voltar</button><button class="pri" id="ip">Imprimir ou salvar em PDF</button></div><div class="card"><h2>Residencial Levitti Promissão · Medição de ${br(d)}</h2><div>Previsto na data: <b>${pc(acum(pontos('prev'),d)/T)}</b> · Realizado: <b>${pc(acum(pontos('real'),d)/T)}</b></div>
+  ${ids.map(id=>`<h2 style="margin-top:14px">${esc(AI[id].name)}</h2><div>${Object.entries(m.itens).filter(([k])=>k.startsWith(id+'|')).map(([k,v])=>`<span class="tag">${k.split('|')[1]}: ${v}%</span>`).join(' ')}</div><div>${esc(m.notas[id])}</div><div class="fotos">${(m.fotos[id]||[]).map(u=>`<img src="${u}" alt="Foto" style="height:160px">`).join('')}</div>`).join('')||'<p class="mute">Medição sem itens.</p>'}</div>`);
+  $('#vv').onclick=listaMed;$('#ip').onclick=()=>print();
 }
 
-const RK='lv_restricoes';
-let restr=[];
-try{restr=limpar(JSON.parse(localStorage.getItem(RK)||'[]'))}catch(e){}
-function limpar(l){return Array.isArray(l)?l.filter(r=>r&&r.serv&&r.desc&&isD(r.prazo)).map(r=>({id:String(r.id),serv:String(r.serv),tipo:String(r.tipo||'Outro'),desc:String(r.desc),resp:String(r.resp||''),prazo:r.prazo,ok:!!r.ok})):[]}
-function gravar(){try{localStorage.setItem(RK,JSON.stringify(restr))}catch(e){alert('Não consegui salvar neste navegador. Use "Salvar cópia" antes de fechar.')}restricoes();proximas()}
-const selo=id=>{const n=restr.filter(r=>!r.ok&&r.serv===id).length;return n?` <span class="late">⚠ ${n} restrição(ões)</span>`:''};
-function restricoes(){
-  const abertas=restr.filter(r=>!r.ok), venc=abertas.filter(r=>dn(r.prazo)<HOJE);
-  $('#rresumo').innerHTML=`<b>${abertas.length}</b> em aberto · <b class="${venc.length?'late':''}">${venc.length}</b> com prazo vencido`;
-  const l=restr.filter(r=>$('#rver').checked||!r.ok).sort((a,b)=>a.ok-b.ok||a.prazo.localeCompare(b.prazo));
-  $('#rtab').innerHTML=l.length?`<table><thead><tr><th>Serviço</th><th>Restrição</th><th>Responsável</th><th>Resolver até</th><th></th></tr></thead><tbody>${l.map(r=>`<tr><td>${esc(ACTS.find(a=>a.id===r.serv)?.name||r.serv)}</td><td>${esc(r.desc)}<div class="mute">${esc(r.tipo)}</div></td><td>${esc(r.resp||'–')}</td><td class="${!r.ok&&dn(r.prazo)<HOJE?'late':''}">${br(dn(r.prazo))}</td><td><button data-a="ok" data-id="${esc(r.id)}">${r.ok?'Reabrir':'Resolvida'}</button> <button data-a="del" data-id="${esc(r.id)}">Excluir</button></td></tr>`).join('')}</tbody></table>`:'<p class="mute">Nenhuma restrição para mostrar.</p>';
+/* ----- Restrições (quadro) ---------- */
+const FR={resp:'',serv:'',q:'',venc:false,de:'',ate:''};
+const vencida=r=>!['Completo','Entregue'].includes(r.col)&&dn(r.prazo)<HOJE;
+V.restricoes=()=>{
+  const resps=[...new Set(S.restricoes.map(r=>r.resp).filter(Boolean))].sort();
+  view(`<div class="card"><div class="bar"><button class="pri" id="nr">+ Nova restrição</button><input id="rq" placeholder="Buscar" value="${esc(FR.q)}"><select id="rr"><option value="">Todos os responsáveis</option>${resps.map(x=>`<option ${FR.resp===x?'selected':''}>${esc(x)}</option>`).join('')}</select><select id="rs"><option value="">Todos os serviços</option>${ACTS.map(a=>`<option value="${a.id}" ${FR.serv===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select><label>Prazo de <input type="date" id="rde" value="${FR.de}"></label><label>até <input type="date" id="rate" value="${FR.ate}"></label><label><input type="checkbox" id="rv" ${FR.venc?'checked':''}> Só vencidas</label></div><div class="mute">Arraste os cartões entre as colunas. Clique para abrir.</div><div class="kanban" id="kb"></div></div>`);
+  $('#nr').onclick=()=>editarRestricao();$('#rq').oninput=e=>{FR.q=e.target.value;cartoes()};$('#rr').onchange=e=>{FR.resp=e.target.value;cartoes()};$('#rs').onchange=e=>{FR.serv=e.target.value;cartoes()};$('#rv').onchange=e=>{FR.venc=e.target.checked;cartoes()};$('#rde').onchange=e=>{FR.de=e.target.value;cartoes()};$('#rate').onchange=e=>{FR.ate=e.target.value;cartoes()};
+  cartoes();
+};
+function cartoes(){
+  const l=S.restricoes.filter(r=>(!FR.resp||r.resp===FR.resp)&&(!FR.serv||r.serv===FR.serv)&&(!FR.venc||vencida(r))&&(!FR.de||r.prazo>=FR.de)&&(!FR.ate||r.prazo<=FR.ate)&&(r.desc+' '+r.detalhe).toLowerCase().includes(FR.q.toLowerCase())).sort((a,b)=>a.prazo.localeCompare(b.prazo));
+  $('#kb').innerHTML=COLS.map(c=>{const x=l.filter(r=>r.col===c);return `<div class="col" data-c="${c}"><b>${c}</b> <span class="mute">${x.length}</span>${x.map(r=>`<div class="tk ${vencida(r)?'v':''}" draggable="true" data-id="${esc(r.id)}"><b>${esc(r.desc)}</b><div class="mute">${esc(AI[r.serv].name)}${r.lote?' · '+r.lote:''}</div><span class="tag">${esc(r.tipo)}</span><div class="mute">${esc(r.resp||'sem responsável')} · <span class="${vencida(r)?'late':''}">${br(dn(r.prazo))}</span>${r.check.length?` · ☑ ${r.check.filter(z=>z.f).length}/${r.check.length}`:''}${r.coment.length?' · 💬 '+r.coment.length:''}</div></div>`).join('')}</div>`}).join('');
+  const kb=$('#kb');
+  kb.onclick=e=>{const t=e.target.closest('.tk');if(t)editarRestricao(S.restricoes.find(r=>r.id===t.dataset.id))};
+  kb.ondragstart=e=>e.dataTransfer.setData('text',e.target.dataset.id);
+  kb.ondragover=e=>{const c=e.target.closest('.col');if(c){e.preventDefault();$$('.col').forEach(x=>x.classList.toggle('over',x===c))}};
+  kb.ondrop=e=>{const c=e.target.closest('.col'),r=S.restricoes.find(x=>x.id===e.dataTransfer.getData('text'));if(!c||!r)return;e.preventDefault();mudarCol(r,c.dataset.c);gravar('restricoes');cartoes()};
+  kb.ondragend=()=>$$('.col').forEach(x=>x.classList.remove('over'));
 }
-$('#rform').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);restr.push({...Object.fromEntries(f),id:String(Date.now()),ok:false});e.target.reset();gravar()};
-$('#rtab').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=restr.find(x=>x.id===b.dataset.id);if(!r)return;if(b.dataset.a==='ok')r.ok=!r.ok;else if(confirm('Excluir esta restrição?'))restr=restr.filter(x=>x!==r);else return;gravar()};
-$('#rver').onchange=restricoes;
-$('#rexp').onclick=()=>baixar('copia-planejamento-'+iso(HOJE)+'.json',JSON.stringify({restricoes:restr,programacao:prog,valores,banco},null,1),'application/json');
-$('#rimp').onchange=async e=>{try{const c=JSON.parse(await e.target.files[0].text()),antiga=Array.isArray(c);const junta=(atual,novas)=>[...new Map([...atual,...novas].map(x=>[x.id,x])).values()];const nr=limpar(antiga?c:c.restricoes),np=antiga?[]:limparProg(c.programacao),nv=antiga?{}:limparVal(c.valores),nb=antiga?'':String(c.banco||'');if(!nr.length&&!np.length&&!Object.keys(nv).length&&!nb)throw 0;restr=junta(restr,nr);prog=junta(prog,np);valores={...valores,...nv};if(nb){banco=nb;$('#banco').value=nb}guardar(PK,prog);guardar(VK,valores);guardar(BK,banco);gravar();programacao();tabelaValores();financeiro()}catch(x){alert('Arquivo de cópia inválido.')}e.target.value=''};
+const agora=()=>new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+function mudarCol(r,c){if(r.col!==c){r.hist.push({d:agora(),t:`Movida de ${r.col} para ${c}`});r.col=c}}
+function editarRestricao(r,ini={}){
+  const x=r||{id:String(Date.now()),serv:ini.serv||'',lote:ini.lote||'',tipo:'Material',desc:'',detalhe:'',resp:'',prazo:iso(HOJE+7),ant:null,col:'A iniciar',check:[],coment:[],hist:[]};
+  dialogo(`<h2>${r?'Restrição':'Nova restrição'}</h2><label>Título<input name="desc" required value="${esc(x.desc)}"></label>
+  <label>Serviço<select name="serv" required><option value="">Escolha…</option>${ACTS.map(a=>`<option value="${a.id}" ${x.serv===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>
+  <div class="grid"><label>Casa<select name="lote"><option value="">Todas</option>${LOTS.map(l=>`<option ${x.lote===l?'selected':''}>${l}</option>`).join('')}</select></label><label>Etiqueta<select name="tipo">${[...new Set(['Material','Mão de obra','Projeto','Equipamento','Compra','Outro',x.tipo])].map(t=>esc(t)).map(t=>`<option ${x.tipo===t?'selected':''}>${t}</option>`).join('')}</select></label><label>Situação<select name="col">${COLS.map(c=>`<option ${x.col===c?'selected':''}>${c}</option>`).join('')}</select></label><label>Responsável<input name="resp" value="${esc(x.resp)}"></label><label>Entregar até<input type="date" name="prazo" required value="${x.prazo}"></label><label>Ou: dias antes do início da atividade<input type="number" name="ant" min="0" max="365" value="${x.ant??''}" placeholder="prazo fixo"></label></div>
+  <label>Descrição<textarea name="detalhe" rows="3">${esc(x.detalhe)}</textarea></label>
+  <label>Checklist (uma linha por item; comece com "x " para marcar feito)<textarea name="check" rows="3">${esc(x.check.map(z=>(z.f?'x ':'')+z.t).join('\n'))}</textarea></label>
+  <label>Novo comentário<input name="com"></label>${x.coment.map(c=>`<div class="mute">${esc(c.d)} · ${esc(c.t)}</div>`).join('')}
+  ${x.hist.length?'<h2>Histórico</h2>'+x.hist.map(h=>`<div class="mute">${esc(h.d)} · ${esc(h.t)}</div>`).join(''):''}
+  ${r?'<p><button type="button" id="rdel" class="late">Excluir restrição</button></p>':''}`,f=>{
+    const col=f.get('col');Object.assign(x,{desc:f.get('desc'),serv:f.get('serv'),lote:f.get('lote'),tipo:f.get('tipo'),resp:f.get('resp'),prazo:f.get('prazo'),ant:f.get('ant')===''?null:+f.get('ant'),detalhe:f.get('detalhe'),check:f.get('check').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>({f:/^x /i.test(s),t:s.replace(/^x /i,'')}))});
+    x.prazo=prazoLigado(x);
+    if(f.get('com').trim())x.coment.push({d:agora(),t:f.get('com').trim()});
+    if(r)mudarCol(x,col);else{x.col=col;x.hist.push({d:agora(),t:'Criada'});S.restricoes.push(x)}
+    gravar('restricoes');V[aba]()});
+  if(r)$('#rdel').onclick=()=>{if(confirm('Excluir esta restrição?')){S.restricoes=S.restricoes.filter(z=>z!==r);gravar('restricoes');$('#dlg').close();V[aba]()}};
+}
+
+/* ----- Programação semanal ----- */
+function numero(s){s=String(s).replace(/[R$\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return /^\d+(\.\d+)?$/.test(s)?+s:NaN}
+function lerCasas(s){const out=new Set(),ruim=[];for(const p of s.toUpperCase().split(/[,;]+/).map(x=>x.trim()).filter(Boolean)){const m=p.match(/^([A-D])\s*(\d+)(?:\s*(?:-|A|ATÉ)\s*[A-D]?\s*(\d+))?$/);if(!m){ruim.push(p);continue}const a=+m[2],b=+(m[3]||m[2]);if(b<a||b-a>60){ruim.push(p);continue}for(let n=a;n<=b;n++){const c=m[1]+String(n).padStart(2,'0');LOTS.includes(c)?out.add(c):ruim.push(c)}}return {casas:[...out],ruim}}
+function situacaoProg(x){const a=AI[x.serv],ini=dn(x.semana),fim=ini+6,ok=x.casas.filter(c=>feito(a,LOTS.indexOf(c),fim)===1).length;return {a,ok,st:ok===x.casas.length?'Cumprida':fim<HOJE?'Não cumprida':ini>HOJE?'Programada':'Em andamento'}}
+function ppcDe(semana){const l=S.programacao.filter(x=>x.semana===semana);return l.length?{n:l.length,ok:l.filter(x=>situacaoProg(x).st==='Cumprida').length}:null}
+V.programacao=()=>{
+  const semanas=[...new Set(S.programacao.map(x=>x.semana))].sort();
+  view(`<div class="card"><form class="bar" id="pf"><label>Semana de <input type="date" name="semana" required value="${iso(segunda(HOJE))}"></label><select name="serv" required><option value="">Serviço…</option>${ACTS.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select><input name="casas" required placeholder="Casas: A01-A08, B03"><input name="resp" placeholder="Equipe ou responsável"><button class="pri">Programar</button></form><div class="mute">A tarefa fica "Cumprida" quando todas as casas estão concluídas (no aplicativo ou em medição) até o domingo.</div></div>
+  ${semanas.length?`<div class="card"><h2>PPC por semana</h2>${barras(semanas.map(s=>curto(dn(s))),[['PPC','var(--real)',semanas.map(s=>{const r=ppcDe(s);return r.ok/r.n})]],pc)}</div>`:''}
+  <div class="card scroll"><table id="pt"><tr><th>Semana</th><th>Serviço</th><th>Casas</th><th>Responsável</th><th>Situação</th><th></th></tr>${[...S.programacao].sort((a,b)=>b.semana.localeCompare(a.semana)).map(x=>{const s=situacaoProg(x);return `<tr><td>${br(dn(x.semana))}</td><td>${esc(s.a.name)}</td><td>${esc(x.casas.join(', '))}<div class="mute">${s.ok} de ${x.casas.length}</div></td><td>${esc(x.resp||'–')}</td><td class="${s.st==='Não cumprida'?'late':''}">${s.st}${s.st==='Não cumprida'?`<br><input data-id="${esc(x.id)}" value="${esc(x.motivo)}" placeholder="Motivo">`:''}</td><td><button data-id="${esc(x.id)}">Excluir</button></td></tr>`}).join('')}</table></div>`);
+  $('#pf').onsubmit=e=>{e.preventDefault();const f=e.target,semana=iso(segunda(dn(f.semana.value))),a=AI[f.serv.value],{casas,ruim}=lerCasas(f.casas.value);if(ruim.length||!casas.length)return alert('Não entendi estas casas: '+ruim.join(', ')+'. Exemplo: A01-A08, B03');const falta=casas.filter(c=>feito(a,LOTS.indexOf(c),dn(semana)-1)<1);if(!falta.length)return alert('Todas essas casas já estavam concluídas antes dessa semana.');S.programacao.push({id:String(Date.now()),semana,serv:a.id,casas:falta,resp:f.resp.value,motivo:''});gravar('programacao');V.programacao()};
+  $('#pt').onclick=e=>{const b=e.target.closest('button');if(b&&confirm('Excluir esta tarefa?')){S.programacao=S.programacao.filter(x=>x.id!==b.dataset.id);gravar('programacao');V.programacao()}};
+  $('#pt').onchange=e=>{const x=S.programacao.find(y=>y.id===e.target.dataset.id);if(x){x.motivo=e.target.value;gravar('programacao')}};
+};
+
+/* ----- Orçamento ----- */
+V.orcamento=()=>{
+  const total=Object.values(S.valores).reduce((s,v)=>s+v,0);
+  view(`<div class="card"><h2>Orçamento por serviço</h2><div class="bar"><button id="vm">Baixar modelo (.csv)</button><label>Importar (.csv) <input type="file" id="vi" accept=".csv"></label><span>Total informado: <b id="vt">${reais(total)}</b></span></div><div class="mute">Valor total do serviço nas 128 casas, dividido por igual entre elas.</div><div class="scroll" style="max-height:55vh"><table id="vtab"><tr><th>Serviço</th><th>Valor (R$)</th></tr>${ACTS.map(a=>`<tr><td>${esc(a.name)}${a.be?'':' <span class="mute">(sem prazo)</span>'}</td><td><input data-id="${a.id}" inputmode="decimal" value="${S.valores[a.id]?S.valores[a.id].toLocaleString('pt-BR'):''}"></td></tr>`).join('')}</table></div></div>
+  <div class="card"><h2>Cronograma do financiamento (banco)</h2><div class="mute">Uma linha por mês: mês/ano;percentual acumulado. Exemplo: 10/2026;55</div><textarea id="bc" rows="7" style="width:100%">${esc(S.banco)}</textarea><div id="be"></div></div>`);
+  const soma=()=>$('#vt').textContent=reais(Object.values(S.valores).reduce((s,v)=>s+v,0));
+  const erro=()=>{const n=S.banco.split('\n').filter(l=>l.trim()).length-lerBanco().length;$('#be').innerHTML=n?`<p class="late">${n} linha(s) não entendida(s).</p>`:''};erro();
+  $('#vtab').onchange=e=>{const id=e.target.dataset.id,s=e.target.value.trim(),v=numero(s);if(s&&isNaN(v))return alert('Valor não entendido: '+s);if(v>0)S.valores[id]=v;else delete S.valores[id];gravar('valores');soma()};
+  $('#bc').onchange=e=>{S.banco=e.target.value;gravar('banco');erro()};
+  $('#vm').onclick=()=>baixar('valores-servicos.csv',csv([['Serviço','Valor'],...ACTS.map(a=>[a.name,S.valores[a.id]?String(S.valores[a.id]).replace('.',','):''])]),'text/csv');
+  $('#vi').onchange=async e=>{const q=e.target.files[0];if(!q)return;const by=await q.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(by)}catch(x){t=new TextDecoder('windows-1252').decode(by)}const ch=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');let n=0;const fora=[];for(const l of t.replace(/^\ufeff/,'').split(/\r?\n/).slice(1)){const i=l.lastIndexOf(';');if(i<0)continue;const nome=l.slice(0,i).replace(/^"|"$/g,'').replace(/""/g,'"'),v=numero(l.slice(i+1).replace(/"/g,''));if(!(v>0))continue;const a=ACTS.find(x=>ch(x.name)===ch(nome));if(a){S.valores[a.id]=v;n++}else fora.push(nome)}gravar('valores');V.orcamento();alert(n+' valor(es) importado(s).'+(fora.length?' Não encontrei: '+fora.join(', '):''))};
+};
+
+/* ----- Relatórios ----- */
+function resumo(){
+  const k=indicadores(),top=comCron().map(a=>[a.name,atrasadas(a).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,5),ab=S.restricoes.filter(r=>!['Completo','Entregue'].includes(r.col)),ult=[...new Set(S.programacao.map(x=>x.semana))].filter(s=>dn(s)+6<HOJE).sort().at(-1),r=ult&&ppcDe(ult);
+  return ['Residencial Levitti Promissão · '+br(HOJE),'',`Avanço geral: ${pc(k.geral)}`,`Previsto: ${pc(k.p)} · Realizado: ${pc(k.r)}`,`IDP: ${k.idp.toFixed(2).replace('.',',')} · Atraso: ${k.atraso} dias`,`Fim atual: ${br(fimDe('be'))} · Linha de base: ${br(fimDe('lbe'))}`,'','Maiores atrasos:',...top.map(x=>`- ${x[0]}: ${x[1]} casas`),'',`Restrições em aberto: ${ab.length}`,...ab.map(x=>`- ${AI[x.serv].name}: ${x.desc} (${x.resp||'sem responsável'}, até ${br(dn(x.prazo))})`),'',r?`PPC da semana de ${br(dn(ult))}: ${pc(r.ok/r.n)}`:'PPC: nenhuma semana encerrada programada',...(ajustes()?['',ajustes()]:[])].join('\n');
+}
+let horizonte=28;
 function proximas(){
   $('#hz').innerHTML=[2,4,6].map(w=>`<button data-d="${w*7}" aria-pressed="${horizonte===w*7}">${w} semanas</button>`).join('');
   const nomes=ix=>ix.length?`<details><summary>${ix.length} casas</summary><span class="mute">${ix.map(i=>LOTS[i]).join(', ')}</span></details>`:'–';
-  const rows=ACTS.filter(a=>a.be).map(a=>({a,at:atrasadas(a),vx:LOTS.map((l,i)=>i).filter(i=>a.be[i]!=null&&a.be[i]>=HOJE&&a.be[i]<=HOJE+horizonte&&a.done[i]==null)}))
-    .filter(r=>r.at.length||r.vx.length).sort((x,y)=>y.at.length-x.at.length||y.vx.length-x.vx.length);
-  $('#look').innerHTML=`<table><thead><tr><th>Serviço</th><th>Atrasadas hoje</th><th>A entregar no período</th><th class="r">Total a fazer</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.a.name)}${selo(r.a.id)}</td><td class="${r.at.length?'late':''}">${nomes(r.at)}</td><td>${nomes(r.vx)}</td><td class="r">${r.at.length+r.vx.length}</td></tr>`).join('')}</tbody></table>`;
+  const rows=comCron().map(a=>({a,at:atrasadas(a),vx:LOTS.map((l,i)=>i).filter(i=>a.be[i]!=null&&a.be[i]>=HOJE&&a.be[i]<=HOJE+horizonte&&feito(a,i)<1),r:S.restricoes.filter(r=>r.serv===a.id&&!['Completo','Entregue'].includes(r.col)).length})).filter(x=>x.at.length||x.vx.length).sort((x,y)=>y.at.length-x.at.length||y.vx.length-x.vx.length);
+  $('#look').innerHTML=`<table><tr><th>Serviço</th><th>Atrasadas hoje</th><th>A entregar no período</th><th class="r">Total a fazer</th></tr>${rows.map(x=>`<tr><td>${esc(x.a.name)}${x.r?` <span class="late">⚠ ${x.r} restrição(ões)</span>`:''}</td><td class="${x.at.length?'late':''}">${nomes(x.at)}</td><td>${nomes(x.vx)}</td><td class="r">${x.at.length+x.vx.length}</td></tr>`).join('')}</table>`;
 }
+V.relatorios=()=>{
+  view(`<div class="card"><h2>Resumo para o escritório</h2><div class="bar"><button class="pri" id="cp">Copiar</button></div><textarea id="rz" rows="16" style="width:100%" readonly>${esc(resumo())}</textarea></div>
+  <div class="card"><h2>Próximas semanas</h2><div class="bar" id="hz"></div><div class="scroll" id="look" style="max-height:420px"></div></div>
+  <div class="card"><h2>Cópia de segurança</h2><div class="mute">Tudo o que você registra aqui fica só neste navegador. Guarde uma cópia de vez em quando.</div><div class="bar"><button id="sc">Salvar cópia</button><label>Restaurar cópia <input type="file" id="rc" accept=".json"></label></div></div>`);
+  proximas();$('#hz').onclick=e=>{const b=e.target.closest('button');if(b){horizonte=+b.dataset.d;proximas()}};
+  $('#cp').onclick=()=>{const t=$('#rz');t.select();navigator.clipboard?.writeText(t.value).catch(()=>document.execCommand('copy'))};
+  $('#sc').onclick=()=>baixar('copia-planejamento-'+iso(HOJE)+'.json',JSON.stringify(S),'application/json');
+  $('#rc').onchange=async e=>{try{const bruto=JSON.parse(await e.target.files[0].text()),n=limpar(Array.isArray(bruto)?{restricoes:bruto}:bruto);
+    const junta=(a,b,id)=>[...new Map([...a,...b].map(x=>[id(x),x])).values()];
+    if(!Object.values(n).some(v=>typeof v==='string'?v:Object.keys(v).length))throw 0;
+    for(const k of ['restricoes','programacao','medicoes'])S[k]=junta(S[k],n[k],x=>x.id);
+    S.versoes=junta(S.versoes,n.versoes,x=>x.nome+x.data);S.vinculos=junta(S.vinculos,n.vinculos,x=>x.join('>'));
+    Object.assign(S.valores,n.valores);Object.assign(S.plano,n.plano);if(n.banco)S.banco=n.banco;
+    Object.keys(CHAVE).forEach(gravar);indexarMed();aplicarPlano();V.relatorios();alert('Cópia restaurada.')}catch(x){alert('Arquivo de cópia inválido.')}};
+};
 
-$('#mde').onchange=$('#mate').onchange=medicao;
-$('#quad').onchange=$('#zoom').onchange=$('#todos').onchange=linha;
-$('#visoes').onclick=e=>{const b=e.target.closest('button');if(b){visao=b.dataset.v;linha()}};
-$('#add').onchange=e=>{if(e.target.value&&sel.length<5){sel.push(e.target.value);linha()}};
-$('#chips').onclick=e=>{const b=e.target.closest('button');if(b){sel=sel.filter(x=>x!==b.dataset.id);linha()}};
-$('#hz').onclick=e=>{const b=e.target.closest('button');if(b){horizonte=+b.dataset.d;proximas()}};
-
-const PK='lv_programacao', VK='lv_valores', BK='lv_banco';
-const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('Não consegui salvar neste navegador. Use "Salvar cópia".')}};
-const segunda=n=>n-((new Date(n*DAY).getUTCDay()+6)%7);
-const limparProg=l=>Array.isArray(l)?l.filter(x=>x&&isD(x.semana)&&Array.isArray(x.casas)&&x.serv).map(x=>({id:String(x.id),semana:x.semana,serv:String(x.serv),casas:x.casas.filter(c=>LOTS.includes(c)),resp:String(x.resp||''),motivo:String(x.motivo||'')})).filter(x=>x.casas.length):[];
-const limparVal=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k,v])=>ACTS.some(a=>a.id===k)&&Number.isFinite(v)&&v>0));
-let prog=[], valores={}, banco='';
-const reais=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const pct=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
-function numero(s){s=String(s).replace(/[R$\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return /^\d+(\.\d+)?$/.test(s)?+s:NaN}
-function lerCasas(s){const out=new Set(),ruim=[];for(const p of s.toUpperCase().split(/[,;]+/).map(x=>x.trim()).filter(Boolean)){const m=p.match(/^([A-D])\s*(\d+)(?:\s*(?:-|A|ATÉ)\s*[A-D]?\s*(\d+))?$/);if(!m){ruim.push(p);continue}const a=+m[2],b=+(m[3]||m[2]);if(b<a){ruim.push(p);continue}for(let n=a;n<=b;n++){const c=m[1]+String(n).padStart(2,'0');LOTS.includes(c)?out.add(c):ruim.push(c)}}return {casas:[...out],ruim}}
-function status(x){const a=ACTS.find(y=>y.id===x.serv),ini=dn(x.semana),fim=ini+6;const ok=x.casas.filter(c=>{const d=a?.done[LOTS.indexOf(c)];return d!=null&&d<=fim}).length;return {a,ok,fim,st:ok===x.casas.length?'Cumprida':fim<HOJE?'Não cumprida':ini>HOJE?'Programada':'Em andamento'}}
-function ppcDe(semana){const l=prog.filter(x=>x.semana===semana);return l.length?{n:l.length,ok:l.filter(x=>status(x).st==='Cumprida').length}:null}
-function programacao(){
-  const semanas=[...new Set(prog.map(x=>x.semana))].sort().reverse();
-  $('#ppc').innerHTML=semanas.map(s=>{const r=ppcDe(s),aberta=dn(s)+6>=HOJE;return `<span style="margin-right:14px">Semana ${br(dn(s))}: <b>PPC ${pct(r.ok/r.n*100)}</b>${aberta?' <span class="mute">(parcial)</span>':''}</span>`}).join('');
-  $('#ptab').innerHTML=prog.length?`<table><thead><tr><th>Semana</th><th>Serviço</th><th>Casas</th><th>Responsável</th><th>Situação</th><th></th></tr></thead><tbody>${[...prog].sort((a,b)=>b.semana.localeCompare(a.semana)).map(x=>{const s=status(x);return `<tr><td>${br(dn(x.semana))}</td><td>${esc(s.a?.name||x.serv)}</td><td>${esc(x.casas.join(', '))}<div class="mute">${s.ok} de ${x.casas.length} lançadas</div></td><td>${esc(x.resp||'–')}</td><td class="${s.st==='Não cumprida'?'late':''}">${s.st}${s.st==='Não cumprida'?`<br><input data-id="${esc(x.id)}" value="${esc(x.motivo)}" placeholder="Motivo">`:''}</td><td><button data-id="${esc(x.id)}">Excluir</button></td></tr>`}).join('')}</tbody></table>`:'<p class="mute">Nada programado ainda.</p>';
-}
-function lerBanco(){return banco.split('\n').map(l=>{const m=l.trim().match(/^(\d{1,2})\/(\d{4})\s*[;\t]\s*([\d.,]+)\s*%?$/);if(!m||+m[1]<1||+m[1]>12)return null;const v=numero(m[3]);return v<=100?{d:Date.UTC(+m[2],+m[1],0)/DAY,v}:null}).filter(Boolean).sort((a,b)=>a.d-b.d)}
-function tabelaValores(){$('#vtab').innerHTML=`<table><thead><tr><th>Serviço</th><th>Valor (R$)</th></tr></thead><tbody>${ACTS.map(a=>`<tr><td>${esc(a.name)}</td><td><input data-id="${a.id}" inputmode="decimal" value="${valores[a.id]?valores[a.id].toLocaleString('pt-BR'):''}"></td></tr>`).join('')}</tbody></table>`}
-function financeiro(){
-  let total=0,semPrazo=0,base=0;const P=[],R=[];
-  for(const a of ACTS){const v=valores[a.id];if(!v)continue;total+=v;if(!a.be){semPrazo+=v;continue}const n=a.be.filter(x=>x!=null).length;a.be.forEach((b,i)=>{if(b==null)return;base+=v/n;P.push([b,v/n]);if(a.done[i]!=null)R.push([a.done[i],v/n])})}
-  const B=lerBanco(), linhas=banco.split('\n').filter(l=>l.trim()).length, erro=linhas>B.length?`<p class="late">${linhas-B.length} linha(s) do banco não entendida(s). Use mês/ano;percentual.</p>`:'';
-  if(!base){$('#fin').innerHTML='<p class="mute">Informe os valores para ver as curvas em reais.</p>'+erro;return}
-  const soma=(l,d)=>l.reduce((s,[x,v])=>s+(x<=d?v:0),0), ph=soma(P,HOJE), rh=soma(R,HOJE);
-  const x0=Math.min(...P.map(x=>x[0]),...R.map(x=>x[0])),x1=Math.max(...P.map(x=>x[0]),HOJE,...B.map(x=>x.d)),L=34,W=1060,H=260,X=d=>L+(d-x0)/(x1-x0||1)*(W-L-8),Y=f=>H-f*(H-8);
-  const caminho=(l,ate)=>{let s='';for(let d=x0;d<=ate;d++)s+=(s?'L':'M')+X(d).toFixed(1)+','+Y(soma(l,d)/base).toFixed(1);return s};
-  let s=eixoMeses(x0,x1,X,H);
-  for(const f of [0,.25,.5,.75,1])s+=`<line x1="${L}" x2="${W}" y1="${Y(f)}" y2="${Y(f)}" stroke="var(--line)"/><text x="0" y="${Y(f)+4}">${f*100}%</text>`;
-  s+=`<path d="${caminho(P,x1)}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 4"/><path d="${caminho(R,HOJE)}" fill="none" stroke="${COR[0]}" stroke-width="2.5"/>`;
-  const vis=B.filter(x=>x.d>=x0);if(vis.length)s+=`<path d="${vis.map((x,i)=>(i?'L':'M')+X(x.d)+','+Y(x.v/100)).join('')}" fill="none" stroke="${COR[1]}" stroke-width="2.5"/>`+vis.map(x=>`<circle cx="${X(x.d)}" cy="${Y(x.v/100)}" r="3.5" fill="${COR[1]}"><title>Banco: ${x.v}%</title></circle>`).join('');
-  const ult=B.filter(x=>x.d<=HOJE).at(-1);
-  $('#fin').innerHTML=`<p>Orçado informado: <b>${reais(total)}</b> · Previsto até hoje: <b>${reais(ph)}</b> (${pct(ph/base*100)}) · Executado (valor agregado): <b>${reais(rh)}</b> (${pct(rh/base*100)}) · Desvio: <b class="${rh<ph?'late':''}">${reais(rh-ph)}</b></p>${ult?`<p>Banco em ${br(ult.d)}: <b>${pct(ult.v)}</b> · obra executada na mesma data: <b>${pct(soma(R,ult.d)/base*100)}</b></p>`:''}${semPrazo?`<p class="mute">${reais(semPrazo)} em serviços sem prazo no cronograma ficam fora das curvas.</p>`:''}${erro}<div class="mute">Tracejado = previsto · Azul = executado · Laranja = banco</div><div class="scroll"><svg viewBox="0 0 ${W} ${H+18}">${s}</svg></div>`;
-}
-function resumo(){
-  const top=ACTS.filter(a=>a.be).map(a=>[a.name,atrasadas(a).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  const ab=restr.filter(r=>!r.ok), semanas=[...new Set(prog.map(x=>x.semana))].filter(s=>dn(s)+6<HOJE).sort(), ult=semanas.at(-1), r=ult&&ppcDe(ult);
-  const kp=[...document.querySelectorAll('#kpis .kpi')].map(k=>'- '+k.querySelector('span').textContent+': '+k.querySelector('b').textContent);
-  return ['Residencial Levitti Promissão · '+br(HOJE),'',...kp,'','Maiores atrasos:',...top.map(x=>`- ${x[0]}: ${x[1]} casas`),'',`Restrições em aberto: ${ab.length}`,...ab.map(x=>`- ${ACTS.find(a=>a.id===x.serv)?.name||x.serv}: ${x.desc} (${x.resp||'sem responsável'}, até ${br(dn(x.prazo))})`),'',r?`PPC da semana de ${br(dn(ult))}: ${pct(r.ok/r.n*100)}`:'PPC: nenhuma semana encerrada programada'].join('\n');
-}
-function extras(){
-  prog=limparProg(ler(PK,[]));valores=limparVal(ler(VK,{}));banco=String(ler(BK,'')||'');
-  $('#pform').serv.innerHTML=$('#rform').serv.innerHTML;$('#pform').semana.value=iso(segunda(HOJE));$('#banco').value=banco;
-  programacao();tabelaValores();financeiro();
-}
-$('#pform').onsubmit=e=>{e.preventDefault();const f=e.target,semana=iso(segunda(dn(f.semana.value))),a=ACTS.find(x=>x.id===f.serv.value),{casas,ruim}=lerCasas(f.casas.value);if(ruim.length||!casas.length)return alert('Não entendi estas casas: '+ruim.join(', ')+'. Exemplo: A01-A08, B03');const falta=casas.filter(c=>{const d=a.done[LOTS.indexOf(c)];return d==null||d>=dn(semana)});if(!falta.length)return alert('Todas essas casas já estavam concluídas antes dessa semana.');prog.push({id:String(Date.now()),semana,serv:a.id,casas:falta,resp:f.resp.value,motivo:''});if(falta.length<casas.length)alert((casas.length-falta.length)+' casa(s) já concluída(s) ficaram de fora.');f.casas.value='';guardar(PK,prog);programacao()};
-$('#ptab').onclick=e=>{const b=e.target.closest('button');if(b&&confirm('Excluir esta tarefa?')){prog=prog.filter(x=>x.id!==b.dataset.id);guardar(PK,prog);programacao()}};
-$('#ptab').onchange=e=>{const x=prog.find(y=>y.id===e.target.dataset.id);if(x){x.motivo=e.target.value;guardar(PK,prog)}};
-$('#vtab').onchange=e=>{const id=e.target.dataset.id,s=e.target.value.trim(),v=numero(s);if(s&&isNaN(v)){alert('Valor não entendido: '+s);return}if(v>0)valores[id]=v;else delete valores[id];guardar(VK,valores);financeiro()};
-$('#banco').onchange=e=>{banco=e.target.value;guardar(BK,banco);financeiro()};
-function baixar(nome,texto,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:tipo}));a.download=nome;a.click()}
-$('#vmod').onclick=()=>baixar('valores-servicos.csv','\ufeffServiço;Valor\r\n'+ACTS.map(a=>`"${a.name.replace(/"/g,'""')}";${valores[a.id]?String(valores[a.id]).replace('.',','):''}`).join('\r\n'),'text/csv');
-$('#vimp').onchange=async e=>{const arq=e.target.files[0];if(!arq)return;const bytes=await arq.arrayBuffer();let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch(x){txt=new TextDecoder('windows-1252').decode(bytes)}const chave=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');let n=0;const fora=[];for(const l of txt.replace(/^\ufeff/,'').split(/\r?\n/).slice(1)){const i=l.lastIndexOf(';');if(i<0)continue;const nome=l.slice(0,i).replace(/^"|"$/g,'').replace(/""/g,'"'),v=numero(l.slice(i+1));if(!(v>0))continue;const a=ACTS.find(x=>chave(x.name)===chave(nome));if(a){valores[a.id]=v;n++}else fora.push(nome)}guardar(VK,valores);tabelaValores();financeiro();alert(n+' valor(es) importado(s).'+(fora.length?' Não encontrei: '+fora.join(', '):''));e.target.value=''};
-$('#rger').onclick=()=>$('#resumo').value=resumo();
-$('#rcop').onclick=()=>{const t=$('#resumo');if(!t.value)t.value=resumo();t.select();navigator.clipboard?.writeText(t.value).catch(()=>document.execCommand('copy'))};
-
-carregar().then(()=>{sel=['40','50','52'].filter(id=>ACTS.some(a=>a.id===id&&a.be));kpis();linha();curva();$('#mde').value=iso(HOJE-29);$('#mate').value=iso(HOJE);medicao();$('#rform').serv.innerHTML='<option value="">Serviço…</option>'+ACTS.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');restricoes();extras();proximas()})
-  .catch(e=>{$('#status').textContent='Não consegui carregar os dados do aplicativo ('+e.message+'). Confira a internet e recarregue.'});
+/* ---------- geral ---------- */
+function dica(e,t){const d=$('#tip');d.textContent=t;d.hidden=false;d.style.left=Math.min(e.clientX+12,innerWidth-d.offsetWidth-8)+'px';d.style.top=Math.min(e.clientY+12,innerHeight-d.offsetHeight-8)+'px'}
+document.addEventListener('pointermove',e=>{const t=e.target.dataset?.tip;if(t)dica(e,t);else if(!e.target.closest?.('#lob'))$('#tip').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){ligando=null;$('#menu').hidden=$('#side').hidden=true;if(aba==='cronograma'&&F.visao==='tempo')desenhar()}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menu'))$('#menu').hidden=true});
+$('#nav').innerHTML='<b>Levitti · Planejamento</b>'+ABAS.map(([k,n])=>`<button data-aba="${k}">${n}</button>`).join('')+`<a href="${APP}">Abrir o aplicativo de produção</a>`;
+$('#nav').onclick=e=>{const b=e.target.closest('[data-aba]');if(b){med=null;ir(b.dataset.aba)}};
+carregar().then(()=>{
+  S=limpar(Object.fromEntries(Object.entries(CHAVE).map(([k,c])=>[k,ler(c,k==='banco'?'':k==='valores'||k==='plano'?{}:[])])));
+  indexarMed();aplicarPlano();ir(location.hash.slice(1));
+}).catch(e=>{console.error(e);$('#status').textContent='Não consegui carregar os dados do aplicativo ('+e.message+'). Confira a internet e recarregue.'});
 </script>
 </body>
 </html>
